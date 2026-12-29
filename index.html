@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Peixedex</title>
+<meta name="claude:search" content="Peixedex: phone-first field guide to 44 Brazilian fish with real, credited photos and the best bait for each species. Photo grid with search and filters, full-screen fish pages, capture log with your own photos, a guess-the-fish game, a draggable river map around Imperatriz-MA and Ananás-TO with switches to choose which rivers show, and a shareable fishing record as JPEG or PDF.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Guia de 44 peixes do Brasil com fotos reais, melhor isca, mapa dos rios de Imperatriz e Ananás e registro das suas capturas.">
+<meta name="theme-color" content="#d8202f">
+<meta property="og:title" content="Peixedex"><meta property="og:description" content="Guia de 44 peixes do Brasil com fotos, iscas e mapa dos rios."><meta property="og:type" content="website"><meta property="og:url" content="https://codinglucas.github.io/peixedex/"><meta property="og:image" content="https://codinglucas.github.io/peixedex/img/g-dourado.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d8202f'/%3E%3Cpath d='M5 16c5-9 14-9 18 0-4 9-13 9-18 0zM22 16l6-5v10z' fill='%23fff'/%3E%3Ccircle cx='11' cy='15' r='1.8' fill='%230a2a33'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..700&family=Fredoka:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--red:#d8202f;--deep:#9c0f1e;--bg:light-dark(#eaf3f1,#061a22);--paper:light-dark(#fff,#0e2a34);--ink:light-dark(#0a2a33,#eaf7f5);--soft:light-dark(#dcebe8,#1a3f4b);--mute:light-dark(#48666c,#a3c6ca);--sun:#ffcb2b;--hot:light-dark(#c81a29,#ff7b80);--sea:light-dark(#0a6d86,#6fd3e4);--line:light-dark(#cbdeda,#275260);--hh:58px;--th:calc(62px + env(safe-area-inset-bottom));--shade:0 8px 24px -12px #00222c80}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;color:var(--ink);background:var(--bg);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--th)}
+h1,h2,h3,button,.btn,.num,.got,dd,.prog,.stat b{font-family:Fredoka,Figtree,system-ui,sans-serif}
+button,input,select{font-size:inherit;color:inherit}input,select{font-family:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;touch-action:manipulation;transition:transform .15s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid light-dark(#0a2a33,#ffd23f);outline-offset:2px;box-shadow:0 0 0 7px light-dark(#ffd23f,#0a2a33)}
+svg.i{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* topo e abas */
+header{position:sticky;top:0;z-index:20;height:var(--hh);display:flex;align-items:center;gap:11px;padding:0 14px;color:#fff;background:linear-gradient(#e93641,#cf1c2b)}
+.lens{width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 32% 26%,#fff 0 7%,#bdf0ff 12%,#36b9ee 38%,#0a5f9e 78%,#063f70);box-shadow:0 0 0 2px #7c0a17;flex:none}
+h1{margin:0;font-size:25px;font-weight:600;line-height:1}
+.prog{margin-left:auto;width:132px;font-weight:500;font-size:14px;text-align:right;line-height:1.2}
+.track{height:7px;border-radius:9px;background:#7c0a17;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .5s}
+nav{position:fixed;z-index:30;left:0;right:0;bottom:0;height:var(--th);padding:5px 8px env(safe-area-inset-bottom);display:flex;gap:4px;background:var(--paper);border-top:1px solid var(--line)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;background:none;color:var(--mute);font-weight:500;font-size:14px;line-height:1.2}
+nav [aria-pressed=true]{color:var(--hot);font-weight:600}
+nav [aria-pressed=true] svg{fill:color-mix(in srgb,currentColor 20%,transparent)}
+section{background:none}
+h2{margin:0;font-size:30px;line-height:1.08;font-weight:600}h3{font-size:19px;font-weight:600;margin:24px 0 8px}
+small{font-size:14px;color:var(--mute)}
+/* lista */
+#lst{padding:12px 14px 20px}
+.find{position:sticky;top:var(--hh);z-index:10;margin:-12px -14px 0;padding:12px 14px 4px;background:var(--bg)}
+#q,.fld{width:100%;height:48px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:0 14px;font-size:16px}
+#q{border-radius:24px;padding:0 18px}
+#q::placeholder,.fld::placeholder{color:var(--mute);opacity:1}
+#filters{display:flex;gap:7px;margin:0 -14px;padding:9px 14px;overflow-x:auto;scrollbar-width:none}#filters::-webkit-scrollbar{display:none}
+#filters button{flex:none;display:flex;align-items:center;gap:7px;padding:0 15px;border-radius:22px;background:var(--soft);font-size:15px;font-weight:500}
+#filters i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#filters [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#quiz{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px;background:var(--sun);color:#3a1500;font-weight:600;font-size:17px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#grid button,.mini button{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;text-align:left;background:var(--paper);border-radius:18px;box-shadow:var(--shade);line-height:1.2}
+.ph{display:block;position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:linear-gradient(160deg,var(--a),var(--b))}
+.ph img,.ph svg{display:block;width:100%;height:100%;object-fit:cover}
+#grid b{padding:9px 12px 1px;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+#grid small{padding:0 12px 11px;display:flex;align-items:center;gap:6px}#grid small i{width:9px;height:9px;border-radius:50%;background:var(--a)}
+.ball{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;border:2.5px solid #062a34;background:radial-gradient(circle,#fff 0 3px,#062a34 3.5px 5px,transparent 5.5px),linear-gradient(var(--red) 42%,#062a34 42% 58%,#fff 58%);box-shadow:0 0 0 2px #fff}
+#none{margin:20px 0}
+/* ficha: no celular ocupa a tela toda */
+#dex{display:none}
+body.det #lst,body.det nav{display:none}body.det header{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}[tabindex="-1"]:focus{outline:none;box-shadow:none}body.det #dex{display:block}
+body.det{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.screen{position:relative;overflow:hidden;aspect-ratio:3/2.15;background:#0b3a47;touch-action:pan-y}
+#fish{position:absolute;inset:0 0 22px}#fish .ph{height:100%;aspect-ratio:auto}
+#fish img{transition:filter .6s,transform .6s}
+.sil img{filter:blur(12px) saturate(1.2);transform:scale(1.2)}.sil svg{filter:brightness(0)}
+.num,.got{position:absolute;z-index:1;font-weight:600;font-size:15px;padding:4px 13px;border-radius:20px}
+.num{right:14px;top:16px;color:#fff;background:#001c26b0}.got{left:14px;bottom:36px;background:var(--sun);color:#3a1500}
+.rnd{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;background:#001c26b0;color:#fff;display:grid;place-items:center;padding:0}
+#back{left:12px;top:12px}#prev{right:68px;bottom:36px}#next{right:14px;bottom:36px}
+#ttl,#info{position:relative;padding:0 18px}
+#ttl{margin-top:-22px;padding-top:20px;background:var(--bg);border-radius:24px 24px 0 0;z-index:1}#ttl i{color:var(--mute)}
+#ttl p{margin:4px 0 0}#ttl a,#info a{color:var(--sea)}
+#info{padding-top:12px;padding-bottom:20px}
+.ctl{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.ctl button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;background:var(--soft);padding:0 18px;font-weight:500}
+.ctl #cap{flex:1;font-size:19px;font-weight:600;color:#fff;background:var(--red)}
+.ctl #cap[aria-pressed=true]{background:var(--sun);color:#3a1500}
+.sci{margin:2px 0 10px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:14px;font-weight:600;padding:4px 13px;border-radius:20px;color:#fff}
+.txt{margin:14px 0;font-size:17px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+dl div{background:var(--paper);border-radius:16px;padding:10px 14px}
+dt{font-size:14px;color:var(--mute)}dd{margin:0;font-weight:500;font-size:17px;line-height:1.3}
+.stat{display:grid;grid-template-columns:88px 1fr 30px;gap:12px;align-items:center;margin:7px 0}
+.stat div{height:12px;border-radius:9px;background:var(--soft);overflow:hidden}.stat i{display:block;height:100%;border-radius:9px;background:var(--c)}.stat b{text-align:right;font-weight:600}
+#cmp{width:100%;height:150px;display:block;background:linear-gradient(var(--paper) 88%,var(--soft) 88%);border-radius:16px}
+#cmp .fx{filter:brightness(0) opacity(.75)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #cmp .fx{filter:brightness(0) invert(1) opacity(.8)}}:root[data-theme=dark] #cmp .fx{filter:brightness(0) invert(1) opacity(.8)}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:9px;margin:8px 0 18px}
+.mini button{border-radius:14px;font-size:14px;font-weight:500;overflow-wrap:anywhere}.mini span:not(.ph){padding:7px 9px 9px}.mini small{padding:0 9px 9px;margin-top:-6px;color:var(--hot)}
+.opts{display:grid;gap:10px;margin:14px 0}.opts button{background:var(--paper);font-weight:600;font-size:18px;padding:12px;min-height:58px;box-shadow:var(--shade)}
+.opts .ok{background:#13804f;color:#fff}.opts .no{background:var(--red);color:#fff}
+.next{background:var(--sun);color:#3a1500;font-weight:600;padding:0 22px;min-height:54px;width:100%}
+label{display:block;font-size:14px;color:var(--mute)}label .fld{display:block;margin-top:4px;color:var(--ink)}
+.rec{background:var(--paper);border-radius:20px;padding:16px;margin:16px 0;box-shadow:var(--shade)}.rec h3{margin:0 0 8px}.rec .fld{padding:0 9px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:12px 0}.photos figure{margin:0}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}.photos button{width:100%;background:none;font-size:14px;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.btn.y{background:var(--sun);color:#3a1500}.btn.g{background:var(--soft);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.5;cursor:default}.btn:focus-within{outline:3px solid light-dark(#0a2a33,#ffd23f);outline-offset:2px}
+.vis{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rec .btn{flex:1 1 auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.chips button{background:var(--soft);padding:0 15px;border-radius:22px;font-weight:500}.chips [data-onmap]{background:var(--sea);color:var(--bg)}
+.isca{background:var(--paper);border:2px solid var(--sun);border-radius:20px;padding:16px;margin:16px 0}.isca h3{display:flex;align-items:center;gap:8px;margin:0}.isca p{margin:8px 0 0}.isca .best{font:600 23px/1.2 Fredoka,sans-serif;margin-top:4px}
+.warn{display:flex;gap:9px;background:light-dark(#fff1c9,#463611);color:light-dark(#4a2f00,#ffe7a8);border-radius:12px;padding:10px 12px}
+details{margin-top:10px;border-top:1px solid var(--line)}summary{min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer}summary:after{content:"";margin-left:auto;width:9px;height:9px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-right:6px}details[open] summary:after{transform:rotate(-135deg)}details ul{margin:0;padding-left:20px}details li{margin:6px 0}
+/* mapa: preenche a tela, com painel que sobe */
+#vmap:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - var(--hh) - var(--th))}
+.mapbox{flex:1 1 0;min-height:0}
+#map{height:100%;font:inherit;z-index:0;background:light-dark(#e6ebc2,#173a38)}
+#rio{flex:none;position:relative;z-index:2;background:var(--bg);border-radius:22px 22px 0 0;margin-top:-18px;box-shadow:0 -8px 22px -10px #00222c80;display:flex;flex-direction:column;max-height:74%}
+.chip{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 14px 12px 18px}.chip h2{font-size:21px}.chip .sci{margin:0;font-size:14px}.chip>div:first-child{flex:1 1 160px}
+#rbody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 20px;border-top:1px solid var(--line);padding-top:12px}
+#rio:not(.open) #rbody{display:none}#rio.open{height:74%}
+#map path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* largura = porte do rio (--w) x zoom (--z); cor = bacia */
+#map{--z:1;--t:light-dark(#0b7fae,#38bfe6);--a:light-dark(#0c8a6b,#3fd0a4);--x:light-dark(#6a7f95,#93a9bf);--case:light-dark(#fffdf2,#0a2229)}
+#map.z8{--z:.8}#map.z10{--z:1.25}#map.z11{--z:1.6}#map.z12{--z:2}#map.z13{--z:2.4}
+.bt{stroke:var(--t)}.ba{stroke:var(--a)}.bx{stroke:var(--x)}
+.riv{stroke-width:calc(var(--w)*var(--z)*1px)}.cas{stroke:var(--case);stroke-width:calc(var(--w)*var(--z)*1px + 4px);opacity:.9}
+.bg{stroke:light-dark(#9ccac6,#2b6266);stroke-width:1.1}#map .hid,.lb.hid{display:none}
+.uf{stroke:light-dark(#a0703c,#d9b076);stroke-width:1.8;stroke-dasharray:2 7}
+.hit{stroke:transparent;stroke-width:26}.leaflet-interactive.hit{pointer-events:stroke}
+.flt .riv:not(.has){opacity:.22}.flt .cas:not(.has){opacity:0}
+#map .riv.on{stroke:light-dark(#d8202f,#ff6b70);stroke-width:calc(var(--w)*var(--z)*1px + 2px);opacity:1}#map .cas.on{stroke-width:calc(var(--w)*var(--z)*1px + 9px);opacity:1}
+.lb{--h:light-dark(#eef1d2,#12322f);white-space:nowrap;font-family:Figtree,system-ui,sans-serif;font-weight:600;font-size:14px;line-height:17px;font-style:italic;color:light-dark(#075a75,#a5e6f2);text-shadow:0 0 3px var(--h),0 0 3px var(--h),0 0 4px var(--h),0 0 5px var(--h);pointer-events:none!important}
+.lb b{position:absolute;transform:translate(-50%,-50%);font-weight:inherit}
+.l1{font-family:Fredoka,sans-serif;font-size:17px;font-style:normal}.c1,.c2,.c3{color:var(--ink);font-style:normal}.c1{font-family:Fredoka,sans-serif;font-size:17px}
+.c1 b,.c2 b,.c3 b{transform:translate(10px,-50%)}.c1:before,.c2:before,.c3:before{content:"";position:absolute;width:9px;height:9px;margin:-5px;border-radius:50%;background:var(--ink);border:2px solid light-dark(#fff,#12322f)}.c1 b{transform:translate(13px,-50%)}.c1:before{width:15px;height:15px;margin:-8px;background:var(--sun);border:3px solid var(--ink)}
+.st{font-family:Fredoka,sans-serif;font-style:normal;color:light-dark(#87602f,#e0bd8a);font-size:19px}
+.z8 .l2,.z8 .l3,.z9 .l3,.z10 .l3,.z8 .c2,.z8 .c3,.z9 .c3{display:none}.lb.off{visibility:hidden}
+.leaflet-control-attribution{background:light-dark(#fffc,#0c2a34cc)!important;color:var(--ink)!important;font-size:13px!important}.leaflet-control-attribution a{color:var(--sea)!important}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:0!important;border-radius:16px!important;overflow:hidden;box-shadow:var(--shade)!important}
+.leaflet-bar a{width:46px!important;height:46px!important;line-height:46px!important;background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#adv{background:var(--soft);border-radius:20px;margin-top:12px;padding:16px}#adv h3{margin-top:0}
+#adv ul{list-style:none;padding:0;margin:8px 0}#adv li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}#adv li button{background:none;text-decoration:underline}
+/* quais rios aparecem */
+.mapbox{position:relative}
+.lay{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;gap:7px;padding:10px 12px;overflow-x:auto;scrollbar-width:none;pointer-events:none}.lay::-webkit-scrollbar{display:none}
+.lay button{pointer-events:auto;flex:none;display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:22px;background:var(--paper);font-weight:500;font-size:15px;box-shadow:var(--shade)}
+.lay svg.i{width:19px;height:19px}.lay [data-g][aria-checked=false]{color:var(--mute)}.lay [data-g][aria-checked=false] .sw{opacity:.3}
+.lay #pickb{background:var(--ink);color:var(--bg)}
+.sw{flex:none;width:20px;border-radius:9px;background:var(--c,#0b7fae);height:var(--h,4px)}
+.box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center}.box svg.i{width:18px;height:18px;stroke-width:3.4;visibility:hidden}
+[aria-checked=true]>.box,[aria-checked=mixed]>.box{background:var(--red);border-color:var(--red);color:#fff}[aria-checked=true]>.box svg{visibility:visible}
+[aria-checked=mixed]>.box:after{content:"";width:12px;height:3px;background:#fff;grid-area:1/1}[aria-checked=mixed]>.box svg{grid-area:1/1}
+.lay .box{width:20px;height:20px;border-radius:6px}.lay .box svg.i{width:14px;height:14px}
+#pick{flex:none;position:relative;z-index:2;display:flex;flex-direction:column;height:62%;background:var(--bg);border-radius:22px 22px 0 0;margin-top:-18px;box-shadow:0 -8px 22px -10px #00222c80}
+#pick header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 8px 18px}#pick h2{font-size:21px}
+#plist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 20px}.ptop{padding:0 14px 10px;display:grid;gap:8px}.ptop .row .btn{flex:1 1 auto;min-height:44px;padding:0 12px;font-size:15px}
+.grp{position:sticky;top:0;z-index:1;background:var(--bg);width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:0 6px;border-radius:0;text-align:left;font-size:17px;font-weight:600;border-bottom:1px solid var(--line)}.grp small{margin-left:auto;white-space:nowrap;font-weight:400;font-family:Figtree,sans-serif}
+.riv1{display:flex;align-items:center;border-bottom:1px solid var(--line)}.riv1 [role]{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px;background:none;text-align:left;font:500 16px/1.25 Figtree,system-ui,sans-serif;border-radius:8px}.riv1 [role] small{margin-left:auto;white-space:nowrap;padding-left:6px}
+.riv1 [data-see]{background:none;color:var(--sea);font-size:15px;font-weight:500;padding:0 10px;text-decoration:underline}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}.leg span{display:flex;align-items:center;gap:6px}
+.leaflet-bottom{margin-bottom:20px}
+/* compartilhar */
+#vshare{padding:18px 16px 24px;display:grid;gap:18px}#vshare[hidden]{display:none}
+#prev-img{width:100%;display:block;border-radius:16px;box-shadow:var(--shade)}#sempty{margin:0 0 12px}
+#ghost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#ghost .ph{border-radius:16px;filter:grayscale(1);opacity:.45}
+.radio{display:flex;gap:8px;margin:8px 0 10px}.radio button{flex:1;background:var(--soft);padding:0 10px;font-weight:500}.radio [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px;margin-bottom:8px}.check input{width:22px;height:22px;accent-color:#d8202f}
+.dl .btn{flex:1;min-height:54px}
+#vmap a,#vshare a{color:var(--sea)}
+[hidden]{display:none!important}
+@media(min-width:600px){#grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.opts{grid-template-columns:1fr 1fr}body.det #dex{max-width:720px;margin:auto}#vshare{max-width:720px;margin:auto}}
+/* telas largas: lista e ficha lado a lado */
+@media(min-width:960px){
+ :root{--hh:72px;--th:0px}
+ body,body.det{padding-bottom:0}body.det header{position:sticky;width:auto;height:var(--hh);overflow:visible;clip-path:none}header,body.det header{display:flex;padding:0 max(24px,calc(50vw - 640px))}h1{font-size:30px}.lens{width:46px;height:46px}
+ nav,body.det nav{display:flex;top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:72px;align-items:center;background:none;border:0;padding:0}
+ nav button{flex:none;flex-direction:row;gap:8px;min-height:46px;padding:0 16px;color:#fff;font-size:16px}nav [aria-pressed=true]{background:var(--sun);color:#3a1500}
+ #vfish{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:24px;max-width:1328px;margin:auto;padding:0 24px}
+ #lst,body.det #lst{display:block;padding:20px 0 40px}.find{margin:-20px 0 0;padding:20px 0 4px}#filters{margin:0;padding:9px 0;flex-wrap:wrap}
+ #dex,body.det #dex{display:block;max-width:none;margin:0;position:sticky;top:calc(var(--hh) + 20px);max-height:calc(100dvh - var(--hh) - 40px);overflow-y:auto;scrollbar-width:thin;background:var(--paper);border-radius:24px;box-shadow:var(--shade);align-self:start;margin-top:20px}
+ #dex{--bg:var(--paper)}#ttl{background:var(--paper)}#dex dl div,#dex .rec,#dex .isca,#dex .opts button{background:var(--soft)}#dex .rec .btn.g{background:var(--paper)}
+ #back{display:none}.ctl{position:sticky;bottom:0}
+ #vmap:not([hidden]){flex-direction:row;height:calc(100dvh - 72px)}#rio,#rio.open,#pick{width:420px;height:auto;max-height:none;margin:0;border-radius:0}#rio:not(.open) #rbody{display:block}#rbody{flex:1}#seef{display:none}.leaflet-bottom{margin-bottom:0}
+ #vshare:not([hidden]){max-width:1100px;grid-template-columns:380px 1fr;gap:32px;padding-top:32px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="lens"></div><h1>Peixedex</h1><div class="prog"><span id="count"></span><div class="track"><i id="bar"></i></div></div></header>
+<nav aria-label="Seções"><button data-v="fish"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-7 11-7 15 0-4 7-11 7-15 0zM18 12l4-4v8zM7.500 11h.01"/></svg>Peixes</button><button data-v="map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Rios</button><button data-v="share"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Compartilhar</button></nav>
+<main id="vfish">
+<section id="lst" aria-label="Lista de peixes">
+ <div class="find"><input id="q" type="search" placeholder="Buscar por nome, número ou isca" aria-label="Buscar peixe por nome, número ou isca" autocomplete="off" enterkeyhint="search"><div id="filters"></div></div>
+ <button id="quiz"></button>
+ <div id="grid"></div><p id="none" hidden>Nenhum peixe com esse filtro. Tente outro nome ou toque em Todos.</p>
+</section>
+<section id="dex" aria-label="Ficha do peixe">
+ <div class="screen" id="scr"><div id="fish"></div><button class="rnd" id="back" aria-label="Voltar para a lista"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="num" id="num"></span><span class="got" id="got">Capturado</span><button class="rnd" id="prev" aria-label="Peixe anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rnd" id="next" aria-label="Próximo peixe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <div id="ttl" aria-live="polite"></div>
+ <div id="info"></div>
+ <div class="ctl" id="ctl"><button id="cap"></button><button id="say"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>Ouvir</button></div>
+</section>
+</main>
+<main id="vmap" hidden>
+<section class="mapbox" aria-label="Mapa dos rios"><div id="map"></div><div class="lay" id="lay" role="group" aria-label="Rios no mapa"></div></section>
+<section id="pick" aria-label="Escolher rios" hidden>
+ <header><h2>Rios no mapa</h2><button class="btn" id="pdone">Pronto</button></header>
+ <div class="ptop"><input id="pq" class="fld" type="search" placeholder="Buscar rio" aria-label="Buscar rio" autocomplete="off">
+ <div class="row"><button class="btn g" data-set="main">Só principais</button><button class="btn g" data-set="all">Todos</button><button class="btn g" data-set="std">Padrão</button></div>
+ <div class="leg" id="leg"></div></div>
+ <div id="plist"></div>
+</section>
+<section id="rio" aria-label="Rio escolhido"><div class="chip" id="chip"></div><div id="rbody">
+ <label>Escolha um rio aqui ou toque nele no mapa<select id="rsel" class="fld"></select></label>
+ <div id="rinfo" aria-live="polite"></div>
+ <button class="btn g" id="advb" aria-expanded="false" aria-controls="adv">Avançado</button>
+ <div id="adv" hidden>
+  <h3 id="advt"></h3>
+  <label>Peixe da Peixedex<select id="afish" class="fld"></select></label>
+  <p class="row"><button class="btn" id="aadd">Adicionar a este rio</button></p>
+  <label>Ou crie um peixe que não está na lista<input id="anew" class="fld" maxlength="40" autocomplete="off" placeholder="Nome do peixe"></label>
+  <p class="row"><button class="btn" id="acreate">Criar e adicionar</button></p>
+  <ul id="alist"></ul>
+ </div>
+ <p><small><b>Citado em estudo</b> vem de <a href="https://www.scielo.br/j/bjb/a/jcsSFSSq8Q6htXm34d5WSJv/?lang=en">pesquisa no Tocantins</a> perto de Estreito, com dados de 1999 a 2001, antes da usina, e de relatórios da Embrapa no Araguaia, <a href="https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1187708/1/A48.pdf">em Xambioá</a> e <a href="https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1113868/1/CNPASA2019conbep.pdf">com pescadores da região</a>. <b>Provável</b> é estimativa pela bacia e pelo porte do rio. De novembro a fevereiro costuma haver defeso: confira as regras antes de pescar.</small></p>
+</div></section>
+</main>
+<main id="vshare" hidden>
+<section aria-label="Opções do registro">
+ <h2>Meu registro de pesca</h2>
+ <p>Monte uma folha com seus peixes capturados e baixe para mandar aos amigos.</p>
+ <label>Nome no registro<input id="snome" class="fld" maxlength="40" autocomplete="off" placeholder="Seu nome ou apelido"></label>
+ <h3>Quais peixes</h3><div class="radio" id="sset"><button data-s="fav">Principais</button><button data-s="all">Todos</button></div>
+ <label class="check"><input type="checkbox" id="slocal" checked>Mostrar rio e data</label>
+ <div class="row dl"><button class="btn" id="sjpg">Baixar JPEG</button><button class="btn y" id="spdf">Baixar PDF</button></div>
+ <p id="smsg" role="status"></p>
+</section>
+<section aria-label="Prévia"><img id="prev-img" alt="Prévia do registro de pesca" hidden><p id="sempty"></p><div id="ghost" aria-hidden="true"></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="mapa.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const TAG={'Água doce':'#0b6aa8','Mar':'#123f8c','Predador':'#a81220','Cardume':'#0f6f6b','Blindado':'#5d5348','Elétrico':'#7a5a00','Venenoso':'#75308f','Gigante':'#33363f','Ornamental':'#b02a6b','Ameaçado':'#b34700'};
+/* [slug, nome, científico, cm, tamanho, peso, tags, onde vive, come, texto, [força,velocidade,defesa,raridade], desenho] */
+const F=[
+['lambari','Lambari','Astyanax lacustris',12,'até 12 cm','cerca de 60 g','Água doce,Cardume','Rios, lagoas e represas','Insetos, sementes e algas','Pequeno e ligeiro, anda sempre em cardume. É petisco frito famoso e também a isca viva preferida para peixes maiores.',[12,70,15,5],{h:27,a:'#8f9a78',b:'#f1f0df',f:'#e8b23c',t:'fork',x:'<path d="M60 80H184" stroke="#c9d3da" stroke-width="7"/><ellipse cx="78" cy="73" rx="5" ry="8" fill="#333"/><circle cx="174" cy="80" r="8" fill="#333"/>'}],
+['neon','Tetra-neon','Paracheirodon innesi',4,'até 4 cm','menos de 1 g','Água doce,Cardume,Ornamental','Igarapés da Amazônia','Bichinhos da água','A faixa azul reflete a pouca luz dos igarapés escuros e ajuda o cardume a se manter junto. À noite a cor fica apagada.',[4,62,6,30],{h:23,a:'#4a5a52',b:'#e9eee2',f:'#d9e6e6',t:'fork',x:'<path d="M105 82H190V110H105Z" fill="#e3232f"/><path d="M34 74Q100 62 182 76" stroke="#17c8ff" stroke-width="10" fill="none"/>'}],
+['bandeira','Acará-bandeira','Pterophyllum scalare',15,'até 15 cm','poucos gramas','Água doce,Ornamental','Águas calmas da bacia amazônica','Pequenos crustáceos e insetos','O corpo fino em forma de disco passa entre as plantas sem esforço. As listras o escondem no meio dos caules.',[14,35,25,35],{k:'angel'}],
+['tilapia','Tilápia','Oreochromis niloticus',60,'até 60 cm','até 4 kg','Água doce','Represas, lagos e criações','Algas, plantas e restos de comida','Veio da África e hoje é o peixe mais criado do Brasil. A fêmea protege os ovos e os filhotes dentro da boca.',[30,38,45,5],{h:41,a:'#6d7376',b:'#d6cfc4',f:'#8e7f7c',t:'fan',d:'long',s:1,x:stripes('#4b5154',7,6,.35)}],
+['traira','Traíra','Hoplias malabaricus',55,'até 55 cm','até 4 kg','Água doce,Predador','Beiras rasas com vegetação','Peixes, sapos e insetos','Fica imóvel no mato alagado e dá o bote de uma vez. Cuidado ao tirar o anzol: os dentes são afiados e a mordida é firme.',[62,55,45,15],{h:27,a:'#4e4327',b:'#c9b78a',f:'#6f5d36',t:'round',m:1,s:1,x:stripes('#2c2412',7,9,.45)}],
+['piranha','Piranha-vermelha','Pygocentrus nattereri',50,'até 50 cm','até 3,9 kg','Água doce,Predador,Cardume','Rios e lagoas da Amazônia e do Pantanal','Peixes, insetos, restos e plantas','A fama é pior que o peixe: vive em cardume mais para se proteger do que para atacar. Ela faz sons parecidos com latidos para afastar rivais.',[72,64,40,20],{h:43,a:'#4d5964',b:'#e2392c',f:'#a82a22',t:'fork',m:1,x:'<g fill="#dfe8ee" opacity=".5"><circle cx="105" cy="58" r="2"/><circle cx="125" cy="66" r="2"/><circle cx="142" cy="60" r="2"/><circle cx="92" cy="72" r="2"/><circle cx="118" cy="80" r="2"/><circle cx="150" cy="75" r="2"/></g>'}],
+['cascudo','Cascudo','Hypostomus affinis',40,'até 40 cm','até 1,5 kg','Água doce,Blindado','Fundo de rios com pedras','Algas e restos de plantas','Coberto por placas ósseas, gruda nas pedras com a boca em forma de ventosa e resiste à correnteza enquanto raspa algas.',[25,20,88,15],{h:23,a:'#5b4a35',b:'#9a8361',f:'#6a563d',t:'fork',d:'sail',x:spots('#2d2216',3)+'<path d="M70 70H180M66 84H180" stroke="#2d2216" stroke-width="2" opacity=".6"/>'}],
+['dourado','Dourado','Salminus brasiliensis',100,'cerca de 1 m','até 31 kg','Água doce,Predador','Corredeiras das bacias do Prata e do Paraná','Peixes','Chamado de rei do rio. Na piracema, viaja muito rio acima para ter filhotes e, quando fisgado, salta fora da água várias vezes.',[80,88,50,45],{h:32,a:'#d58a08',b:'#ffe07a',f:'#ef6d12',t:'fork',s:1,x:'<g stroke="#9a5d00" stroke-width="1.6" opacity=".5"><path d="M72 64H176M66 72H180M66 80H182M66 88H180M72 96H170"/></g><path d="M165 80H190" stroke="#3a2200" stroke-width="7"/>'}],
+['pacu','Pacu','Piaractus mesopotamicus',62,'até 62 cm','até 20 kg','Água doce','Rios do Pantanal e do Paraná','Frutos, sementes e caranguejos','Espera embaixo das árvores os frutos caírem na água. Tem dentes que lembram os nossos molares, bons para quebrar sementes.',[48,48,58,25],{h:44,a:'#58616a',b:'#e0b95a',f:'#c9762e',t:'fork',s:1}],
+['tambaqui','Tambaqui','Colossoma macropomum',108,'até 1,08 m','até 40 kg','Água doce','Rios e florestas alagadas da Amazônia','Frutos, sementes e plâncton (seres minúsculos)','Na cheia entra na floresta alagada para comer frutos e espalha sementes pelo caminho. A costela assada é clássica no Norte.',[60,45,65,30],{h:43,a:'#6e7a3e',b:'#23251f',f:'#1d1f1c',t:'fork',s:1}],
+['tucunare','Tucunaré-açu','Cichla temensis',99,'até 99 cm','até 13 kg','Água doce,Predador','Rios de água escura da Amazônia','Peixes','A mancha redonda na cauda parece um olho e confunde quem o ataca. O casal vigia o ninho e os filhotes com muita braveza.',[82,78,52,45],{h:34,a:'#6f8420',b:'#f5c64a',f:'#d8622a',t:'fan',d:'long',s:1,x:'<g fill="#26300c" opacity=".85"><path d="M84 40h10l-3 44h-5zM112 40h10l-3 48h-5zM140 40h10l-3 44h-5z"/></g>',o:'<circle cx="196" cy="74" r="8" fill="#ffd84d"/><circle cx="196" cy="74" r="5" fill="#111"/>'}],
+['aruana','Aruanã','Osteoglossum bicirrhosum',120,'até 1,2 m','até 6 kg','Água doce,Predador','Lagos e margens da Amazônia','Insetos, aranhas e peixes','Salta mais de um metro para fora da água e apanha insetos nos galhos. O pai carrega os filhotes na boca.',[58,75,42,50],{h:24,a:'#8a9ba0',b:'#e8eef0',f:'#b98a86',t:'round',d:'ribbon',s:1,o:'<path d="M30 84Q18 92 14 104M34 87Q26 98 25 110" stroke="#8a9ba0" stroke-width="3" fill="none" stroke-linecap="round"/>'}],
+['arraia','Arraia-motoro','Potamotrygon motoro',100,'disco de até 1 m','até 15 kg','Água doce,Venenoso','Fundos de areia e lama dos rios','Crustáceos, moluscos e peixes','Enterra-se na areia e só deixa os olhos de fora. O ferrão da cauda dói muito: em rio de arraia, ande arrastando os pés.',[60,40,70,40],{k:'ray'}],
+['pintado','Pintado','Pseudoplatystoma corruscans',166,'até 1,66 m','até 100 kg','Água doce,Predador,Gigante','Bacias do Prata e do São Francisco','Peixes','Caça à noite, guiado pelos barbilhões, bigodes compridos que sentem o gosto da água. Não tem escamas, só pele lisa e pintada.',[78,55,55,50],{h:25,a:'#6b7178',b:'#f2efe8',f:'#8d9095',t:'fork',x:spots('#1d2023',4),o:barb('#6b7178')}],
+['pirarara','Pirarara','Phractocephalus hemioliopterus',134,'até 1,34 m','até 44 kg','Água doce,Predador,Gigante','Rios da Amazônia, Tocantins e Araguaia','Peixes, frutos e caranguejos','Une três cores fortes: costas escuras, faixa clara e cauda laranja. Solta um ronco alto quando é tirada da água.',[84,42,76,50],{h:32,a:'#30343a',b:'#30343a',f:'#f2611c',t:'fork',x:'<path d="M26 84Q100 72 184 74V96Q100 112 26 96Z" fill="#fff1b8"/>',o:barb('#30343a')}],
+['poraque','Poraquê','Electrophorus electricus',250,'até 2,5 m','até 20 kg','Água doce,Elétrico,Predador','Águas paradas e lamacentas da Amazônia','Peixes, camarões e insetos','Parece enguia, mas é parente dos bagres. Respira ar na superfície e caça com choques: um parente próximo já foi medido em 860 volts.',[96,40,50,65],{k:'eel'}],
+['pirarucu','Pirarucu','Arapaima gigas',300,'até 3 m','até 200 kg','Água doce,Gigante,Blindado','Lagos e várzeas da Amazônia','Peixes','Um dos maiores peixes de água doce do mundo. Precisa subir para respirar ar, e as escamas resistem até a mordida de piranha.',[90,50,95,70],{h:25,a:'#3f4a45',b:'#a9a392',f:'#8e2e2a',t:'round',d:'ribbon',s:1,x:'<path d="M138 30H190V130H138Q152 80 138 30Z" fill="#c2302b" opacity=".65"/>'}],
+['baiacu','Baiacu','Sphoeroides testudineus',39,'até 39 cm','cerca de 1 kg','Mar,Venenoso','Estuários e costas rasas','Moluscos e crustáceos','Engole água e incha como uma bola para não caber na boca do inimigo. Tem tetrodotoxina, um veneno que pode matar quem o come.',[40,18,85,25],{h:47,a:'#7d7a3a',b:'#fbf7e6',f:'#c9b25a',t:'fan',d:'small',x:spots('#38381a',5)+'<g stroke="#a89f6a" stroke-width="2"><path d="M70 104l-3 6M90 110l-2 6M110 111v6M130 106l3 6M80 96l-3 6M102 100v6M122 98l2 6"/></g>'}],
+['cavalo','Cavalo-marinho','Hippocampus reidi',17,'até 17 cm','poucos gramas','Mar,Ornamental,Ameaçado','Manguezais, algas e recifes','Pequenos crustáceos','Quem engravida é o macho, que guarda os ovos em uma bolsa. Nada mal e por isso se prende às plantas com a cauda.',[6,8,48,75],{k:'horse'}],
+['robalo','Robalo-flecha','Centropomus undecimalis',140,'até 1,4 m','até 24 kg','Mar,Predador','Costa, mangues e foz de rios','Peixes e camarões','A linha preta do lado capta vibrações na água. Muitos nascem machos e viram fêmeas quando crescem.',[70,80,46,40],{h:27,a:'#6d7a6d',b:'#f0f3ee',f:'#dcb63d',t:'fork',d:'two',s:1,x:'<path d="M62 70Q120 66 190 80" stroke="#1a1c1c" stroke-width="4" fill="none"/>'}],
+['garoupa','Garoupa-verdadeira','Epinephelus marginatus',150,'até 1,5 m','até 60 kg','Mar,Predador,Ameaçado','Tocas em costões rochosos','Peixes, polvos e crustáceos','É o peixe da nota de 100 reais. Nasce fêmea e pode virar macho depois de muitos anos vivendo na mesma região.',[76,44,74,70],{h:38,a:'#5b3a25',b:'#c98b4a',f:'#6d4426',t:'fan',d:'long',m:1,x:spots('#f0d9a0',6)}],
+['atum','Atum-amarelo','Thunnus albacares',239,'até 2,39 m','até 200 kg','Mar,Predador,Gigante,Cardume','Mar aberto','Peixes, lulas e crustáceos','Nada sem parar, pois precisa da água passando pelas guelras. Mantém os músculos mais quentes que o mar e assim acelera muito.',[86,98,55,50],{h:32,a:'#143a66',b:'#e6edf2',f:'#ffd021',t:'moon',d:'tuna',o:'<g fill="#ffd021"><path d="M146 57l5-7 3 9zM156 61l5-7 3 9zM166 66l5-7 3 8zM146 103l5 7 3-9zM156 99l5 7 3-9zM166 94l5 7 3-8z"/></g>'}],
+['martelo','Tubarão-martelo','Sphyrna lewini',430,'até 4,3 m','até 152 kg','Mar,Predador,Gigante,Ameaçado','Mar aberto e ilhas oceânicas','Peixes, arraias e lulas','Os olhos nas pontas da cabeça ampliam a visão, e os sensores do martelo percebem o campo elétrico das presas sob a areia.',[92,85,68,90],{k:'hammer'}],
+['lua','Peixe-lua','Mola mola',330,'até 3,3 m','até 2.300 kg','Mar,Gigante,Ameaçado','Mar aberto','Águas-vivas, peixes e lulas','Está entre os peixes ósseos mais pesados do mundo. Deita de lado na superfície para tomar sol depois de mergulhar no frio.',[50,22,82,85],{k:'mola'}],
+['surubim','Surubim','Pseudoplatystoma punctifer',120,'até cerca de 1,2 m','até cerca de 40 kg','Água doce,Predador,Gigante','Canais e praias do Tocantins e do Araguaia','Peixes e camarões','Pescadores da região também o chamam de cachara ou pintado. Sai para caçar à noite, com listras escuras que quebram seu contorno.',[78,56,54,40],{h:24,a:'#666b70',b:'#f2efe6',f:'#85888c',t:'fork',x:stripes('#17191b',8,5,.9),o:barb('#666b70')}],
+['jau','Jaú','Zungaro zungaro',140,'até cerca de 1,4 m','até cerca de 50 kg','Água doce,Predador,Gigante','Poços fundos e pedrais','Peixes','Bagre forte e pesado que se esconde entre as pedras do fundo. Os pedrais de Xambioá são um bom lugar para ele.',[90,38,72,55],{h:36,a:'#4c4a2a',b:'#cfc79a',f:'#5a5630',t:'fan',x:spots('#24230f',4),o:barb('#4c4a2a')}],
+['filhote','Filhote (piraíba)','Brachyplatystoma filamentosum',300,'pode passar de 3 m','até cerca de 200 kg','Água doce,Predador,Gigante','Canal dos grandes rios','Peixes','O maior bagre da Amazônia. Os menores são chamados de filhote e os muito grandes, de piraíba.',[97,58,78,80],{h:26,a:'#5f7078',b:'#eef1f0',f:'#7a8a90',t:'moon',d:'sail',o:barb('#5f7078')}],
+['curimata','Curimatá','Prochilodus nigricans',45,'até cerca de 45 cm','até cerca de 3 kg','Água doce,Cardume','Rios e lagoas de várzea','Lodo e restos do fundo','Raspa o fundo com lábios grossos e faz grandes viagens rio acima para pôr ovos. É muito consumido pelas famílias ribeirinhas.',[22,60,32,10],{h:33,a:'#7d8a88',b:'#e4e6df',f:'#9c9184',t:'fork',s:1}],
+['jaraqui','Jaraqui','Semaprochilodus brama',38,'até cerca de 38 cm','até cerca de 1,5 kg','Água doce,Cardume','Rios Tocantins e Araguaia','Lodo, algas e restos do fundo','A cauda listrada de escuro e amarelo entrega quem ele é. Viaja em cardumes na época da reprodução.',[20,62,30,20],{h:35,a:'#8b9aa0',b:'#edf0ec',f:'#efb52c',t:'fork',s:1,o:'<g stroke="#26282a" stroke-width="4"><path d="M196 66L216 54M194 74L212 68M194 86L212 92M196 94L216 106"/></g>'}],
+['piau','Piau-três-pintas','Leporinus friderici',40,'até cerca de 40 cm','até cerca de 2 kg','Água doce','Rios, lagoas e ribeirões','Frutos, sementes, insetos e plantas','Tem três pintas escuras no lado do corpo e dentes de coelho. O piau está entre os peixes mais pescados em Xambioá.',[25,58,30,10],{h:27,a:'#7c7f63',b:'#efe7cb',f:'#d59a3a',t:'fork',s:1,x:'<g fill="#25251c"><circle cx="100" cy="78" r="7"/><circle cx="138" cy="79" r="6"/><circle cx="172" cy="80" r="5"/></g>'}],
+['cachorra','Cachorra','Hydrolycus armatus',100,'até cerca de 1 m','até cerca de 17 kg','Água doce,Predador','Corredeiras e canais','Peixes','Duas presas enormes saem da mandíbula e encaixam em furos no focinho quando a boca fecha. Ataca com velocidade na correnteza.',[86,85,40,50],{h:29,a:'#7e929d',b:'#eef3f5',f:'#5c6a72',t:'fan',s:1,d:'small',o:'<path d="M32 86L37 68L42 87Z" fill="#fff" stroke="#6a7a82"/><path d="M27 83Q38 93 54 86" stroke="#222" stroke-width="3" fill="none"/>'}],
+['bicuda','Bicuda','Boulengerella cuvieri',100,'até cerca de 1 m','até cerca de 6 kg','Água doce,Predador','Superfície de rios com correnteza','Peixes pequenos','Comprida como uma flecha, caça perto da superfície. Fisgada, dá saltos e corridas longas.',[64,92,28,35],{h:16,a:'#6b8478',b:'#f2ecd2',f:'#c66a3a',t:'fork',d:'small',s:1,o:'<path d="M34 77L4 80L34 87Z" fill="#8fa090"/><path d="M6 81L40 84" stroke="#333" stroke-width="2"/>'}],
+['matrinxa','Matrinxã','Brycon falcatus',45,'até cerca de 45 cm','até cerca de 3 kg','Água doce,Cardume','Rios e ribeirões de água clara','Frutos, flores e insetos','Come o que cai das árvores da margem, por isso a mata na beira do rio é importante para ela.',[42,76,30,25],{h:31,a:'#6f8a86',b:'#f3e9c8',f:'#e07a35',t:'fork',s:1,x:'<ellipse cx="72" cy="72" rx="5" ry="8" fill="#25302e"/>',o:'<path d="M190 80L214 60M190 80L214 100" stroke="#222" stroke-width="5"/>'}],
+['mapara','Mapará','Hypophthalmus marginatus',55,'até cerca de 55 cm','até cerca de 2 kg','Água doce,Cardume','Meio da água em rios e represas','Plâncton (seres minúsculos)','Bagre diferente dos outros: nada no meio da água e filtra o alimento minúsculo pelas guelras.',[15,50,18,20],{h:23,a:'#6b86a6',b:'#f0f2f4',f:'#9aa8b5',t:'fork',d:'ribbon',o:'<path d="M34 86Q18 94 14 108" stroke="#6b86a6" stroke-width="3" fill="none"/>'}],
+['fidalgo','Fidalgo','Ageneiosus inermis',59,'até cerca de 59 cm','até cerca de 2,5 kg','Água doce,Predador','Fundo de rios e lagoas','Peixes e camarões','Tem a cabeça achatada e quase não mostra bigodes. O fidalgo está entre os peixes mais pescados em Xambioá.',[45,48,30,20],{h:22,a:'#4b5a72',b:'#eceae2',f:'#76808e',t:'fan',d:'small',x:spots('#2a3346',3)}],
+['barbado','Barbado','Pinirampus pirinampu',80,'até cerca de 80 cm','até cerca de 10 kg','Água doce,Predador','Canal dos rios','Peixes','Bagre prateado de bigodes largos e compridos. A nadadeira de gordura das costas é bem longa.',[58,55,36,30],{h:22,a:'#8795a0',b:'#f6f6f2',f:'#a5afb6',t:'fork',d:'long',o:barb('#8795a0')}],
+['corvina','Corvina','Plagioscion surinamensis',60,'até cerca de 60 cm','até cerca de 4 kg','Água doce,Predador','Poços e remansos','Peixes e camarões','Também chamada de pescada. Ouve bem graças às pedrinhas grandes do ouvido, que muita gente guarda de lembrança.',[46,50,34,15],{h:33,a:'#8b9bab',b:'#f7f7f4',f:'#c9c3b2',t:'round',d:'long',s:1}],
+['sardinha','Sardinha-de-água-doce','Triportheus albus',24,'até cerca de 24 cm','até cerca de 200 g','Água doce,Cardume','Superfície de rios e lagoas','Insetos, frutos e sementes','O peito fundo em forma de quilha dá força para pular na superfície atrás de insetos.',[10,72,14,8],{h:26,a:'#7f97a0',b:'#fbfbf7',f:'#c8b98a',t:'fork',s:1,x:'<path d="M50 104Q90 124 130 104" stroke="#cfd8da" stroke-width="8" fill="none"/>',o:'<path d="M186 80H226" stroke="#222" stroke-width="4"/>'}],
+['pacumanteiga','Pacu-manteiga','Mylossoma duriventre',28,'até cerca de 28 cm','até cerca de 1 kg','Água doce,Cardume','Rios e matas alagadas','Frutos, sementes e folhas','O corpo redondo lembra um prato. Vários peixes parecidos são chamados de pacu, o grupo mais pescado em Xambioá.',[22,46,34,8],{h:46,a:'#9aa9ac',b:'#f8ecc0',f:'#f0872d',t:'fork',s:1,d:'small'}],
+['cara','Cará','Geophagus surinamensis',25,'até cerca de 25 cm','até cerca de 400 g','Água doce,Ornamental','Remansos, lagoas e ribeirões','Bichinhos e sementes na areia','Enche a boca de areia, separa a comida e solta o resto pelas guelras. O casal cuida dos filhotes.',[16,34,32,12],{h:38,a:'#8a8f52',b:'#f3e3a8',f:'#d4574a',t:'fan',d:'long',s:1,x:'<circle cx="126" cy="74" r="7" fill="#23240f"/><g stroke="#6fc6d8" stroke-width="2"><path d="M80 66H170M78 88H168"/></g>'}],
+['cuiu','Cuiú-cuiú','Oxydoras niger',100,'até cerca de 1 m','até cerca de 13 kg','Água doce,Blindado','Fundo lamacento de rios e lagos','Bichinhos, frutos e restos do fundo','Uma fila de placas com espinhos protege os lados do corpo. O focinho comprido fuça a lama do fundo.',[44,28,90,45],{h:27,a:'#3f4243',b:'#8b8d88',f:'#4a4d4e',t:'fork',d:'sail',x:'<g fill="#d5d3c8">'+[80,94,108,122,136,150,164].map(x=>`<path d="M${x} 74l10 6-10 6z"/>`).join('')+'</g>',o:'<path d="M30 88Q22 96 24 106" stroke="#3f4243" stroke-width="3" fill="none"/>'}],
+['piranhapreta','Piranha-preta','Serrasalmus rhombeus',41,'até cerca de 41 cm','até cerca de 3 kg','Água doce,Predador','Rios, remansos e pedrais','Peixes e pedaços de nadadeiras','Corpo em losango e olho vermelho. Costuma andar mais sozinha que a piranha-vermelha e tem uma mordida muito forte.',[80,66,42,25],{h:40,a:'#3f464c',b:'#aeb8bc',f:'#2c3135',t:'fork',m:1,s:1,x:spots('#1d2124',2),o:'<circle cx="50" cy="75" r="6" fill="#e02a2a"/><circle cx="50" cy="75" r="3" fill="#111"/>'}],
+['branquinha','Branquinha','Psectrogaster amazonica',20,'até cerca de 20 cm','até cerca de 200 g','Água doce,Cardume','Lagoas e remansos','Lodo e restos do fundo','Peixe pequeno e prateado, sem dentes, que limpa o fundo do rio. Serve de alimento para muitos predadores.',[8,48,16,10],{h:36,a:'#a7b4ba',b:'#ffffff',f:'#d7d3c4',t:'fork',s:1}],
+['tabarana','Tabarana','Salminus hilarii',50,'até cerca de 50 cm','até cerca de 4 kg','Água doce,Predador','Rios e ribeirões de correnteza','Peixes','Parente menor do dourado, com corpo prateado e cauda avermelhada. Sobe o rio para pôr ovos.',[60,82,36,55],{h:27,a:'#8c9a90',b:'#f4f1e2',f:'#e2552c',t:'fork',s:1,m:1,x:'<g stroke="#5e6a62" stroke-width="1.4" opacity=".6"><path d="M72 66H176M66 74H180M66 84H182M72 94H172"/></g>'}]
+].map((r,i)=>({n:i+1,id:r[0],name:r[1],sci:r[2],cm:r[3],size:r[4],kg:r[5],tags:r[6].split(','),home:r[7],eat:r[8],txt:r[9],st:r[10],art:r[11]}));
+
+function stripes(c,n,w,o){let s='';for(let i=0;i<n;i++)s+=`<path d="M${68+i*17} 25q6 50 0 110" stroke="${c}" stroke-width="${w}" fill="none"/>`;return `<g opacity="${o}">${s}</g>`}
+function spots(c,r){let s='';for(let i=0;i<34;i++)s+=`<circle cx="${66+(i*37)%116}" cy="${44+(i*23)%56}" r="${r*(.6+(i%3)*.25)}"/>`;return `<g fill="${c}" opacity=".85">${s}</g>`}
+function barb(c){return `<path d="M34 84Q10 92 4 116M40 88Q26 106 28 124M36 78Q14 70 3 76" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r*1.22}" fill="#001c26" opacity=".45"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffe08a"/><circle cx="${x}" cy="${y+r*.15}" r="${r*.82}" fill="#f0b429"/><circle cx="${x}" cy="${y}" r="${r*.58}" fill="#07161b"/><circle cx="${x-r*.28}" cy="${y-r*.34}" r="${r*.27}" fill="#fff"/>`;
+let uid=0;
+const wrap=s=>`<svg viewBox="0 0 240 160" aria-hidden="true">${s}</svg>`;
+const SPECIAL={
+angel:()=>`<path d="M104 52Q128 4 176 4Q150 30 150 66ZM104 108Q128 156 176 156Q150 130 150 94Z" fill="#c9b36a"/><path d="M160 72L204 54Q196 80 204 106L160 88Z" fill="#d9c98d"/><path d="M52 82Q84 34 120 36Q152 44 170 74V86Q152 116 120 124Q84 126 52 82Z" fill="#f3ecd2"/><path d="M52 82Q84 126 120 124Q152 116 170 86Q110 108 52 82Z" fill="#cdbf92"/><g stroke="#1c1a18" fill="none"><path d="M80 53Q74 82 84 110" stroke-width="7"/><path d="M122 20Q112 80 122 140" stroke-width="10"/><path d="M162 62V98" stroke-width="7"/></g><path d="M92 112Q92 140 110 156" stroke="#c9b36a" stroke-width="4" fill="none"/>${eye(73,76)}`,
+ray:()=>`<path d="M146 76Q200 64 234 92Q198 80 146 90Z" fill="#6a4d2c"/><path d="M196 74l16-10-4 13z" fill="#f0e2c2"/><path d="M14 82Q30 16 92 18Q150 22 162 82Q150 142 92 146Q30 144 14 82Z" fill="#8b683d"/><path d="M14 82Q30 144 92 146Q150 142 162 82Q140 124 92 128Q40 124 14 82Z" fill="#6a4d2c"/>${[[60,42],[92,34],[122,50],[140,80],[124,112],[92,126],[58,118],[104,62],[108,96],[78,56],[76,108],[128,82]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7.5" fill="#3b2812"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ffb43c"/>`).join('')}<ellipse cx="50" cy="70" rx="9" ry="7" fill="#6a4d2c"/><ellipse cx="50" cy="95" rx="9" ry="7" fill="#6a4d2c"/>${eye(48,69,5)}${eye(48,94,5)}`,
+eel:()=>`<path d="M40 86Q70 122 112 104Q150 82 180 104Q206 118 232 84Q210 136 174 122Q148 104 118 126Q70 146 40 98Z" fill="#6b5a4a"/><path d="M10 74Q14 52 42 54Q70 58 90 78Q108 92 130 76Q164 50 196 72Q216 84 234 78Q214 108 184 96Q160 84 136 104Q106 128 74 108Q56 96 36 96Q12 94 10 74Z" fill="#3b4048"/><path d="M12 80Q30 86 50 84Q76 100 98 106Q80 114 66 104Q52 95 36 96Q16 95 12 80Z" fill="#e0752c"/><path d="M12 78Q22 82 32 79" stroke="#15171b" stroke-width="2.5" fill="none"/>${eye(30,67,4.5)}<g fill="#ffe14a"><path d="M104 40l-12 20h9l-5 16 18-22h-10l7-14zM170 26l-10 18h8l-4 14 15-20h-9l6-12zM60 24l-8 14h6l-3 11 12-15h-7l5-10z"/></g>`,
+horse:()=>`<path d="M136 66Q164 62 160 92Q150 98 134 94Z" fill="#ffd27a"/><path d="M112 28Q138 30 138 56Q150 80 138 104Q130 118 122 128Q116 142 128 144Q140 142 134 132" fill="none" stroke="#c9600f" stroke-width="11" stroke-linecap="round"/><path d="M96 24Q104 8 122 14Q142 24 138 50Q154 76 140 104Q132 118 120 118Q124 104 112 96Q98 84 106 66Q114 54 110 46Q104 46 98 42L66 48Q60 44 64 38L94 32Z" fill="#f28a1c"/><path d="M106 66Q98 84 112 96Q124 104 120 118Q134 112 130 92Q124 74 106 66Z" fill="#ffc05e"/><g stroke="#c9600f" stroke-width="2.4" fill="none"><path d="M114 56Q126 58 140 54M107 68Q126 74 146 66M105 80Q126 86 148 80M112 95Q128 98 145 94M121 106Q130 110 138 106"/></g><path d="M112 12l2-10 6 8 7-6 1 10 8-1-4 9z" fill="#c9600f"/>${eye(106,28,5.5)}`,
+hammer:()=>`<path d="M96 60L122 8Q128 36 140 58Z" fill="#5a6b78"/><path d="M92 92L128 138Q126 112 134 94Z" fill="#4a5a66"/><path d="M182 72L228 22Q212 62 208 80Q216 92 220 112Q200 98 182 86Z" fill="#5a6b78"/><path d="M160 66l14-14 2 18z" fill="#5a6b78"/><path d="M30 78Q70 48 120 54Q160 62 196 76V84Q150 100 100 102Q60 102 30 84Z" fill="#7b8d9a"/><path d="M34 84Q100 92 196 82Q150 100 100 102Q60 102 34 84Z" fill="#eef2f3"/><path d="M20 36Q34 32 38 46Q36 62 48 74V90Q36 104 38 118Q34 132 20 128Q10 122 14 108Q8 82 14 56Q10 42 20 36Z" fill="#7b8d9a"/><path d="M14 56Q8 82 14 108Q20 82 14 56Z" fill="#aebbc4"/>${eye(25,42,4.5)}${eye(25,122,4.5)}<g stroke="#4a5a66" stroke-width="2.5"><path d="M74 70v16M81 69v18M88 69v18"/></g>`,
+mola:()=>`<path d="M130 50Q136 6 168 2Q170 32 160 62ZM130 110Q136 154 168 158Q170 128 160 98Z" fill="#5c6f7e"/><path d="M160 38Q192 46 184 60Q194 70 185 80Q194 90 184 100Q192 114 160 122Z" fill="#6d8190"/><path d="M36 82Q48 32 108 30Q152 30 168 48Q174 80 168 112Q152 130 108 130Q48 130 36 82Z" fill="#94a7b4"/><path d="M36 82Q48 130 108 130Q152 130 168 112Q110 124 36 82Z" fill="#dbe4e8"/><g fill="#c4d1d9" opacity=".7"><circle cx="112" cy="50" r="6"/><circle cx="136" cy="62" r="8"/><circle cx="120" cy="78" r="4"/><circle cx="92" cy="46" r="4"/><circle cx="146" cy="88" r="5"/></g><path d="M104 78Q126 66 128 84Q124 98 104 90Z" fill="#5c6f7e"/><ellipse cx="38" cy="83" rx="5" ry="6" fill="#4a3c40"/>${eye(66,70,7)}`};
+function draw(f){
+ const a=f.art;if(a.k)return wrap(SPECIAL[a.k]());
+ const id='b'+uid++,h=a.h,T=80-h,B=80+h*.95;
+ const body=`M26 82C48 ${80-h*1.25} 118 ${80-h*1.4} 184 72V88C118 ${80+h*1.35} 50 ${80+h*1.2} 26 82Z`;
+ const tail={fork:'M176 76Q204 68 226 40Q210 80 226 120Q204 92 176 84Z',moon:'M178 77Q208 66 224 22Q212 80 224 138Q208 94 178 83Z',fan:'M176 73Q196 54 214 51Q223 80 214 109Q196 106 176 87Z',round:'M176 71Q216 48 221 80Q216 112 176 89Z'}[a.t];
+ const top={long:`M66 ${T+14}Q76 ${T-18} 104 ${T-13}L150 ${T-4}Q168 ${T+4} 166 72Z`,ribbon:`M116 ${T+8}Q150 ${T-12} 186 58V78Z`,sail:`M78 ${T+10}Q80 ${T-14} 88 ${T-32}Q118 ${T-22} 128 ${T+10}Z`,small:`M138 ${T+16}Q152 ${T-6} 162 ${T+14}L160 66Z`,two:`M80 ${T+8}Q84 ${T-10} 94 ${T-18}L112 ${T+6}ZM120 ${T+8}L130 ${T-12}L156 72Z`,tuna:`M82 ${T+6}L92 ${T-14}L116 ${T+4}ZM118 ${T+8}Q134 ${T-8} 156 ${T-34}Q142 ${T-4} 144 ${T+16}Z`}[a.d]||`M88 ${T+9}Q100 ${T-24} 126 ${T-16}Q130 ${T} 140 ${T+14}Z`;
+ const bot={ribbon:`M108 ${B-6}Q150 ${B+14} 186 102V82Z`,tuna:`M122 ${B-6}Q134 ${B+10} 152 ${B+36}Q142 ${B+4} 146 ${B-16}Z`}[a.d]||`M124 ${B-8}Q138 ${B+18} 156 ${B+6}L164 90Z`;
+ const fins=tail+top+bot+`M82 ${B-8}Q88 ${B+10} 100 ${B+16}L108 ${B-8}Z`;
+ let rays='';for(let i=0;i<13;i++)rays+=`M${70+i*8} 80L${78+i*8.6} 0M${84+i*7} 80L${92+i*8} 170`;for(let i=-6;i<7;i++)rays+=`M170 80L232 ${80+i*10}`;
+ return wrap(`<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".08" stop-color="${a.a}"/><stop offset=".42" stop-color="${a.a}"/><stop offset=".86" stop-color="${a.b}"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#001c26" stop-opacity=".3"/><stop offset=".2" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#001c26" stop-opacity="0"/><stop offset="1" stop-color="#001c26" stop-opacity=".42"/></linearGradient><clipPath id="${id}"><path d="${body}"/></clipPath><clipPath id="${id}f"><path d="${fins}"/></clipPath>${a.s?`<pattern id="${id}p" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M0 0Q8 0 8 4.5T0 9M5.5 -4.5Q13.5 -4.5 13.5 0T5.5 4.5M5.5 4.5Q13.5 4.5 13.5 9T5.5 13.5" fill="none" stroke="#001c26" stroke-opacity=".2"/></pattern>`:''}</defs>
+ <path d="${fins}" fill="${a.f}"/><g clip-path="url(#${id}f)"><path d="${rays}" stroke="#001c26" stroke-opacity=".24" stroke-width="1.2"/><path d="${fins}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/></g>
+ <path d="${body}" fill="url(#${id}g)"/><g clip-path="url(#${id})">${a.x||''}
+ ${a.s?`<path d="M70 20H176V140H70Z" fill="url(#${id}p)"/>`:''}
+ <path d="${body}" fill="url(#${id}s)"/><path d="M20 20H60Q78 82 58 140H20Z" fill="#001c26" opacity=".09"/>
+ <path d="M44 ${T+h*.52}Q100 ${T+h*.1} 168 ${74-h*.08}" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+ <path d="${body}" fill="none" stroke="#001c26" stroke-opacity=".32" stroke-width="1.4"/>
+ <path d="M66 ${80-h*.55}Q77 82 64 ${80+h*.6}" stroke="#001c26" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+ <path d="M78 86Q106 78 112 95Q104 110 80 95Z" fill="${a.f}" stroke="#001c26" stroke-opacity=".35"/><path d="M83 89L106 87M83 91L107 95M83 93L99 102" stroke="#001c26" stroke-opacity=".25"/>
+ ${a.m?'<path d="M27 83Q38 92 50 90" stroke="#1a0c0c" stroke-width="3" fill="none"/><path d="M32 86l2 5 3-3 2 5 3-4 2 4 2-4" fill="#fff"/>':'<path d="M27 83Q34 88 42 86" stroke="#001c26" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round" fill="none"/>'}
+ ${eye(50,75)}${a.o||''}`);
+}
+/* Cor do cartão pelo tipo mais marcante */
+const TINT={'Elétrico':['#cf8108','#a65b00'],'Venenoso':['#a45fd0','#53207e'],'Ornamental':['#d64f76','#a1234f'],'Blindado':['#9a7447','#5e4126'],'Mar':['#2f86cf','#123f8c'],'Gigante':['#4a7391','#152f45'],'Cardume':['#1b958d','#0b6468'],'Predador':['#d9573f','#9a2328'],'Água doce':['#3b9553','#1a6b4c']};
+const kind=f=>Object.keys(TINT).find(t=>f.tags.includes(t))||'Água doce';
+const tint=f=>TINT[Object.keys(TINT).find(t=>f.tags.includes(t))]||TINT['Água doce'];
+const tv=f=>`style="--a:${tint(f)[0]};--b:${tint(f)[1]}"`;
+const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC={alert:ic('M12 3L2 20h20zM12 10v4M12 17h.01'),hook:ic('M14 3v11a5 5 0 0 1-10 0v-2l3 3M14 3h.01M12 3a2 2 0 1 0 4 0 2 2 0 1 0-4 0'),say:ic('M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12'),quiz:ic('M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20'),out:ic('M6 6l12 12M18 6L6 18'),cam:ic('M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 1 0 0-7'),star:ic('M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z')};
+
+/* Fotos reais, recortadas: [autor, licença, id no iNaturalist, espécie mostrada quando não é a mesma] */
+const FOTO={"lambari":["W.S.Serra","CC BY-SA","699088318"],"neon":["Aleš Tošovský","domínio público","71484035"],"bandeira":["Szabi237","CC BY","138657562"],"tilapia":["renjus box","CC BY","494958758"],"traira":["Ictiologia Universidad Católica de Oriente","CC BY","2268024"],"piranha":["Bernard DUPONT","CC BY-SA","132896218"],"cascudo":["Tomás Carranza Perales","CC BY","83861861","Hypostomus paranensis"],"dourado":["David Morimoto","CC BY-SA","128962485"],"pacu":["R Vasconcellos","CC BY","387099634"],"tambaqui":["","CC0","205143907"],"tucunare":["Wellerson Santana","CC BY-SA","235229125"],"aruana":["Qwertzy2","CC BY-SA","71393470"],"arraia":["Clara (Clari)","CC BY-SA","634206190"],"pintado":["Matias Cabezas","CC BY","457782856"],"pirarara":["Brian Gratwicke","CC BY","517126638"],"poraque":["Stan Shebs","CC BY-SA","80266255"],"pirarucu":["isla_yelo","CC BY-SA","104829311"],"baiacu":["Pauline Walsh Jacobson","CC BY","482172109"],"cavalo":["Pauline Walsh Jacobson","CC BY","244961367"],"robalo":["Matthew Hoelscher","CC BY-SA","12116481"],"garoupa":["Michael Bommerer","CC BY","445888480"],"atum":["Almcglashan","CC BY-SA","207078977"],"martelo":["Kris Mikael Krister","CC BY","86555463"],"lua":["Tony Gilbert","CC BY-SA","228000070"],"surubim":["","CC0","206442276"],"jau":["avocat","CC BY","11540383"],"filhote":["Marcos Fernandes da Paz","CC BY","84364196"],"curimata":["Vincent A. Vos","CC BY","296041860"],"jaraqui":["","CC0","187563381","Semaprochilodus"],"piau":["Clinton & Charles Robertson","CC BY","16311909"],"cachorra":["Secundus Zephyrus","CC BY-SA","92078619"],"bicuda":["Jonathan (Jon) Armbruster","CC BY","139488437"],"matrinxa":["Fábio Olmos","CC BY","304193187"],"mapara":["dhfischer","CC BY","97717539"],"fidalgo":["","CC0","205143109"],"barbado":["Anders Hastings","CC BY","469990264"],"corvina":["","CC0","205360868","Plagioscion squamosissimus"],"sardinha":["Kevin Brix","CC BY-SA","331477909"],"pacumanteiga":["larsjuh","CC BY","111209649"],"cara":["autor anônimo","CC BY-SA","12311189"],"cuiu":["Cangadoba","CC BY-SA","204695277"],"piranhapreta":["Bart","CC BY","471030277"],"branquinha":["","CC0","204786466","Psectrogaster"],"tabarana":["Douglas Lopes","CC BY","455175470"]};
+const real=(f,big)=>`<span class="ph" ${tv(f)}>${FOTO[f.id]?`<img src="img/${big?'g':'p'}-${f.id}.jpg" alt="${big&&!qz?'Foto de '+f.name:''}" ${big?'':'loading="lazy"'} decoding="async" draggable="false">`:draw(f)}</span>`;
+const by1=c=>c[0]?`${c[0]}, ${c[1]}`:c[1];
+const credit=f=>{const c=FOTO[f.id];return c?`<small>${c[3]?`Espécie parecida (<i>${c[3]}${c[3].includes(' ')?'':' sp.'}</i>). `:''}Foto: <a href="https://www.inaturalist.org/photos/${c[2]}" target="_blank" rel="noopener">${esc(by1(c))}</a>, recortada</small>`:''};
+const wide=matchMedia('(min-width:960px)');wide.onchange=()=>{detail();map?.invalidateSize()};let back=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BASE=F.length,by=i=>F.find(f=>f.id===i);
+/* Registros: c-<peixe> captura, r-<rio> peixes extras, f-<id> peixe criado, cfg. O campo t decide qual cópia é a mais nova. */
+let DB={},got=new Set(),cloud=null,assets=null,queue=Promise.resolve();
+try{DB=JSON.parse(localStorage.getItem('peixedex2')||'{}')}catch{}
+try{for(const i of JSON.parse(localStorage.getItem('peixedex')||'[]'))DB['c-'+i]??={t:1,got:true}}catch{}
+const cap=f=>DB['c-'+f.id]||{};
+function rebuild(){
+ F.length=BASE;
+ for(const k of Object.keys(DB).filter(k=>k.startsWith('f-')&&!DB[k].del).sort())F.push({n:F.length+1,id:k.slice(2),name:String(DB[k].name),sci:'',tags:['Água doce'],txt:'Peixe adicionado por você.',custom:true,art:{h:30,a:'#7f8a90',b:'#e6e6e0',f:'#a39a8c',t:'fork',s:1}});
+ got=new Set(F.filter(f=>cap(f).got).map(f=>f.id));
+}
+const keep=()=>{try{localStorage.setItem('peixedex2',JSON.stringify(DB))}catch{}};
+const push=k=>{if(cloud)queue=queue.then(()=>cloud(k,DB[k])).catch(()=>{const e=$('sync');if(e)e.textContent='Não consegui salvar na sua conta agora. Está guardado neste navegador.'})};
+function put(k,o){DB[k]={...DB[k],...o,t:Date.now()};keep();push(k);rebuild()}
+rebuild();
+/* Fotos: "a:" fica na conta (assets), "l:" fica neste navegador (IndexedDB). */
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('peixedex',1);o.onupgradeneeded=()=>o.result.createObjectStore('fotos');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('fotos',mode),q=fn(t.objectStore('fotos'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
+const urls={};
+async function photo(p){if(p.startsWith('a:'))return'/_blob/'+p.slice(2);if(!urls[p]){const b=await idb('readonly',s=>s.get(p));if(!b)return null;urls[p]=URL.createObjectURL(b)}return urls[p]}
+const image=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function savePhoto(file){
+ const u=URL.createObjectURL(file);let i;try{i=await image(u)}finally{URL.revokeObjectURL(u)}
+ const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+ if(assets)try{return'a:'+(await assets.upload(b)).id}catch{}
+ const p='l:'+Date.now()+Math.random().toString(36).slice(2,7);await idb('readwrite',s=>s.put(b,p));return p;
+}
+async function connect(){
+ if(!window.claude?.use)return;
+ const user=await claude.use('user'),db=await claude.use('db'),id=await user?.id();if(!db||!id)return;
+ let snap;for(let i=0;i<5;i++){snap=await db.collection('data/users/'+id).get();if(!snap.metadata?.fromCache)break;await new Promise(r=>setTimeout(r,2000))}
+ if(snap.metadata?.fromCache)return;
+ const seen={};for(const d of snap.docs){const v=d.data();seen[d.id]=v.t;if(!DB[d.id]||v.t>DB[d.id].t)DB[d.id]=structuredClone(v)}
+ cloud=(k,v)=>db.doc('data/users/'+id+'/'+k).set(v);
+ for(const k in DB)if(!(seen[k]>=DB[k].t))push(k);
+ keep();rebuild();refresh();
+ assets=await claude.use('assets');
+ if(assets)for(const k in DB)for(const p of DB[k].photos||[])if(p.startsWith('l:'))try{const b=await idb('readonly',s=>s.get(p));if(!b)continue;const a='a:'+(await assets.upload(b)).id;put(k,{photos:DB[k].photos.map(x=>x===p?a:x)});await idb('readwrite',s=>s.delete(p))}catch{}
+}
+const refresh=()=>{if(!document.activeElement?.closest('.rec,#adv'))detail();list();if(view==='map'){layers();river()}if(view==='share')preview()};
+
+/* Peixes por rio */
+const REG={
+ t:['tambaqui','tucunare','traira','pirarara','aruana','surubim','jau','filhote','curimata','jaraqui','piau','cachorra','bicuda','matrinxa','mapara','fidalgo','barbado','corvina','sardinha','pacumanteiga','cara','cuiu','piranhapreta','tabarana'],
+ tp:['branquinha','piranha','arraia','poraque','pirarucu','lambari'],
+ a:['pirarucu','tucunare','surubim','jaraqui','branquinha','mapara','fidalgo','curimata','piau','pacumanteiga','jau'],
+ ap:['tambaqui','pirarara','filhote','cachorra','bicuda','matrinxa','barbado','corvina','sardinha','cara','cuiu','piranhapreta','piranha','aruana','arraia','poraque','traira','lambari'],
+ m:['traira','piau','curimata','matrinxa','tucunare','pacumanteiga','sardinha','cara','lambari','piranhapreta','tabarana','arraia','poraque'],
+ s:['traira','lambari','cara','piau','poraque']};
+const RIOS=(window.MAPA||(typeof MAPA!=='undefined'?MAPA:{rios:[]})).rios.map(([id,name,size,bay,km,lines])=>({id,name,size,bay,km,lines}));
+const NM={};for(const r of RIOS)NM[r.name]=(NM[r.name]||0)+1;
+const rname=r=>r.name+(NM[r.name]>1?` (${r.km} km${r.bay==='t'?', Tocantins':r.bay==='a'?', Araguaia':''})`:'');
+const extra=r=>(DB['r-'+r.id]?.add||[]).filter(i=>by(i));
+function fishOf(r){const sure=r.size===1?REG[r.bay]:[],may=r.size===1?REG[r.bay+'p']:r.bay==='x'?[]:r.size===2?REG.m:REG.s;return{sure,may,mine:extra(r).filter(i=>!sure.includes(i)&&!may.includes(i))}}
+const lives=(r,f)=>{const x=fishOf(r);return x.sure.includes(f.id)||x.may.includes(f.id)||x.mine.includes(f.id)};
+const LOCAL=new Set([...REG.t,...REG.tp,...REG.a,...REG.ap]);
+const local=f=>f.custom||LOCAL.has(f.id)||RIOS.some(r=>extra(r).includes(f.id));
+/* Rios visíveis: um estado por grupo, com exceções por rio. Fica em cfg.mapa e acompanha a conta. */
+const GR=[[1,'Principais','Rios principais'],[2,'Afluentes','Afluentes maiores'],[3,'Ribeirões','Ribeirões, córregos e rios menores'],[0,'Sem nome','Riachos sem nome no mapa do IBGE']];
+const PRIO=[...RIOS].sort((a,b)=>a.size-b.size||b.km-a.km||a.name.localeCompare(b.name,'pt'));
+const STD={1:true,2:true,3:false,0:false};
+const vis=()=>({g:{...STD,...DB.cfg?.mapa?.g},x:{...DB.cfg?.mapa?.x}});
+const seen=(r,v=vis())=>v.x[r.id]??v.g[r.size];
+const gstate=(g,v=vis())=>{if(!g)return v.g[0];const L=RIOS.filter(r=>r.size===g),n=L.filter(r=>seen(r,v)).length;return n===L.length?true:n?'mixed':false};
+const setVis=v=>{put('cfg',{mapa:v});layers()};
+function setGroup(g,on){const v=vis();v.g[g]=on;for(const r of RIOS)if(r.size===g)delete v.x[r.id];setVis(v)}
+function setRiver(r,on){const v=vis();if(v.g[r.size]===on)delete v.x[r.id];else v.x[r.id]=on;setVis(v)}
+const reveal=r=>{if(!seen(r))setRiver(r,true)};
+let view='fish',rio=RIOS.find(r=>r.id==='rio-tocantins'),only=null,map=null;
+const ropts=v=>['Rios principais','Afluentes maiores','Ribeirões, córregos e rios menores'].map((g,i)=>`<optgroup label="${g}">${RIOS.filter(r=>r.size===i+1).sort((a,b)=>a.name.localeCompare(b.name,'pt')).map(r=>`<option value="${r.id}"${r.id===v?' selected':''}>${esc(rname(r))}</option>`).join('')}</optgroup>`).join('');
+let cur=F.find(f=>f.id===location.hash.slice(1))||F.find(f=>f.id==='tucunare'),filt='Todos',qz=null,score=[0,0];
+const pad=n=>'Nº '+String(n).padStart(3,'0');
+const speech='speechSynthesis'in window;
+const hush=()=>{if(speech)speechSynthesis.cancel()};
+
+/* Iscas: [melhor, outras naturais, artificiais, fonte]. Fonte g = guia de pesca; e = estimada pelo que o peixe come. */
+const ISCA={
+lambari:['Minhoca','Queijo, macarrão, insetos e pedacinhos de peixe','','g'],
+tilapia:['Massinha de farinha','Milho verde e minhoca','','e'],
+traira:['Pedaços de peixe','Peixinhos inteiros e miúdos de frango','Sapinho de borracha, colher giratória e peixinho de superfície','g'],
+piranha:['Pedaços de peixe','Miúdos de frango ou de boi','Peixinho de meia água','g'],
+cascudo:['Massinha de farinha','Pedaços de legumes cozidos. Ele raspa algas, então quase nunca pega no anzol','','e'],
+dourado:['Lambari','Tuvira e curimbatá','Peixinho de meia água e colher','g'],
+pacu:['Frutinhas da beira do rio','Caranguejo, minhoca grande e massinha de mandioca','','g'],
+tambaqui:['Frutas da região','Sementes e minhoca grande','','g'],
+tucunare:['Peixinho de superfície (artificial)','Peixinhos e camarões','Quase todos os tipos funcionam','g'],
+aruana:['Insetos','Peixinhos e camarão','Peixinho de superfície e colher','g'],
+pintado:['Tuvira','Lambari, piau, curimbatá e minhoca grande','Peixinho de fundo ou de meia água','g'],
+pirarara:['Peixe inteiro ou em filé','Traíra e piranha são boas opções','','g'],
+pirarucu:['Peixe inteiro','','Peixinho artificial grande','g'],
+baiacu:['Camarão','Pedaços de peixe','','e'],
+robalo:['Camarão vivo','Peixinhos vivos','Peixinho de meia água e camarão de silicone','g'],
+garoupa:['Sardinha','Pedaços de bonito e de atum','Peixinho que nada fundo','g'],
+atum:['Sardinha','Lula e peixe-voador','Peixinho de meia água e lula de plástico','g'],
+surubim:['Tuvira','Lambari, piau, curimbatá e minhoca grande','Peixinho de fundo ou de meia água','g'],
+jau:['Peixinhos de escama','Tuvira, muçum e minhoca grande, sempre no fundo','','g'],
+filhote:['Peixe inteiro','Matrinxã, cachorra ou piranha de 1 kg ou mais','','g'],
+curimata:['Massinha de farinha de trigo','A massa deve ficar firme, nem dura nem mole','','g'],
+jaraqui:['Massinha de farinha de trigo','A mesma usada para a curimatá, que come igual','','e'],
+piau:['Milho','Minhoca, insetos, queijo e macarrão','','g'],
+cachorra:['Lambari','Tuvira e pedaços de curimbatá','Peixinho de meia água ou de superfície','g'],
+bicuda:['Peixinho de superfície (artificial)','Peixinhos e pedaços de peixe','Colher e colher giratória','g'],
+matrinxa:['Frutas e flores','Insetos, minhoca e tirinhas de fígado de boi','Colher e peixinho artificial','g'],
+mapara:['Massinha bem mole','Ele filtra comida minúscula, então quase nunca pega no anzol','','e'],
+fidalgo:['Pedaços de lambari','Minhoca, camarão, insetos e fígado de boi','','g'],
+barbado:['Pedaços de peixe','Peixinhos inteiros e minhoca grande, sempre no fundo','','g'],
+corvina:['Camarão','Lambari e sardinha, inteiros ou em pedaços','Peixinho de meia água','g'],
+sardinha:['Insetos','Minhoca, frutinhas e massinha','','e'],
+pacumanteiga:['Frutinhas da beira do rio','Sementes, milho e massinha','','e'],
+cara:['Minhoca','Massinha e milho','','e'],
+cuiu:['Minhoca grande','Pedaços de peixe e caramujos','','g'],
+piranhapreta:['Pedaços de peixe','Miúdos de frango ou de boi','Peixinho de meia água','g'],
+branquinha:['Massinha de farinha de trigo','A mesma usada para a curimatá, que come parecido','','e'],
+tabarana:['Lambari','Tuvira e pedaços de curimbatá','Peixinho de meia água ou de superfície','g']};
+/* Sem isca indicada: motivo no lugar */
+const SEMISCA={
+neon:'É peixe de aquário, pequeno demais para o anzol.',
+bandeira:'É peixe de aquário. Aprecie sem pescar.',
+arraia:'Não tente pescar. O ferrão causa um ferimento grave. Se uma arraia pegar no seu anzol, chame um adulto e corte a linha.',
+poraque:'Não tente pescar. O choque pode derrubar uma pessoa dentro da água. Se pegar no seu anzol, chame um adulto e corte a linha.',
+cavalo:'Não capture. É uma espécie ameaçada de extinção no Brasil.',
+martelo:'Não pesque. Está em perigo crítico de extinção no Brasil.',
+lua:'Não é peixe de pescaria. Ele come águas-vivas e deve ficar no mar.'};
+const AVISO={
+traira:'Os dentes cortam. Use alicate para tirar o anzol.',piranha:'A mordida corta de verdade. Peça a um adulto para tirar o anzol.',piranhapreta:'A mordida corta de verdade. Peça a um adulto para tirar o anzol.',cachorra:'Cuidado com as presas ao tirar o anzol.',
+baiacu:'Nunca coma este peixe: ele tem um veneno que pode matar.',pintado:'Está na lista de espécies ameaçadas. Se pegar um, solte.',garoupa:'Está na lista de espécies ameaçadas. Se pegar uma, solte.',
+barbado:'Tem ferrões nas nadadeiras. Segure com cuidado.',fidalgo:'Tem ferrões nas nadadeiras. Segure com cuidado.',cuiu:'As placas do corpo têm espinhos. Segure com cuidado.',filhote:'É forte e muito pesado. Só com um adulto experiente.',jau:'É forte e muito pesado. Só com um adulto experiente.',pirarucu:'É forte e muito pesado. Só com um adulto experiente. A pesca costuma ficar fechada de outubro a março.',pirarara:'É forte e muito pesada. Só com um adulto experiente.'};
+/* Medidas em cm no estado do Tocantins: Portaria Naturatins 47/2026, com os anexos da 105/2026 [mínima, máxima] */
+const MED={pirarucu:[120,180],aruana:[50],piau:[15],matrinxa:[12],tabarana:[25],pacumanteiga:[17],piranha:[15],piranhapreta:[10],sardinha:[10],bicuda:[20,50],branquinha:[15],cachorra:[40],traira:[15],jaraqui:[30],curimata:[25,40],fidalgo:[35,50],cuiu:[40],cascudo:[15],filhote:[100,180],barbado:[40,60],pirarara:[80,120],surubim:[60,90],jau:[80,120],cara:[12,30]};
+const GUIA=f=>f.id==='fidalgo'?'https://guiadepesca.com.br/mandube/':'https://www.pescamadora.com.br/peixes-de-agua-'+(['robalo','garoupa','atum'].includes(f.id)?'salgada/':'doce/');
+const medida=f=>{const m=MED[f.id];return m?m[1]?`de ${m[0]} a ${m[1]} cm`:`${m[0]} cm ou mais`:''};
+function bait(f){
+ if(f.custom)return'';const b=ISCA[f.id],no=SEMISCA[f.id],av=AVISO[f.id],m=medida(f);
+ return `<section class="isca" aria-labelledby="hisca"><h3 id="hisca">${IC.hook}${b?'Melhor isca':'Sem isca indicada'}</h3>${b?`<p class="best">${b[0]}</p>${b[1]?`<p><b>Também serve:</b> ${b[1]}.</p>`:''}${b[2]?`<p><b>Isca artificial:</b> ${b[2]}.</p>`:''}`:`<p>${no}</p>`}
+ ${av?`<p class="warn">${IC.alert}<span><b>Atenção:</b> ${av}</span></p>`:''}${m&&b?`<p><b>Medida permitida no Tocantins:</b> ${m}, da boca até a ponta da cauda. Fora disso, solte o peixe.</p>`:''}
+ <details><summary>Antes de pescar</summary><ul><li>Vá sempre com um adulto e use colete salva-vidas perto de rio fundo.</li><li>Na piracema, a época em que os peixes sobem o rio para ter filhotes, a pesca fica proibida. Nesta região costuma ir de novembro a fevereiro. As datas mudam: confira com o Naturatins ou com o órgão ambiental do seu estado.</li><li>No Tocantins, quem pesca por lazer só pode levar para casa um peixe nativo, dentro da medida (<a href="https://www.conexaoto.com.br/2026/03/13/naturatins-renova-portarias-que-estabelecem-restricoes-a-pesca-nas-bacias-dos-rios-tocantins-e-araguaia" target="_blank" rel="noopener">regra de 2026</a>).</li><li>Cada estado tem suas regras e pode pedir licença. Peça a um adulto para conferir.</li><li>Molhe as mãos antes de segurar o peixe e devolva logo à água o que não for comer.</li></ul>
+ <p><small>${b?b[3]==='g'?'Isca indicada em um <a href="'+GUIA(f)+'" target="_blank" rel="noopener">guia de pesca</a>.':'Isca estimada pelo que o peixe come, sem um guia que confirme.':''} ${m?'Medidas da <a href="https://www.legisweb.com.br/legislacao/?id=497452" target="_blank" rel="noopener">Portaria Naturatins 105/2026</a>.':''}</small></p></details></section>`;
+}
+function compare(f){
+ const hand=f.cm<45,ref=hand?18:170,horse=f.art.k==='horse';
+ const span=horse?142:f.art.k==='mola'?155:f.art.k==='ray'?148:210;
+ const w=horse?f.cm*240/142:f.cm*240/span,s=Math.min(118/ref,250/w,125/(w*.667)),H=ref*s,y=140;
+ const who=hand?'<path d="M22 100Q14 78 4 66Q0 56 9 56L22 68L20 16Q24 8 29 16L33 50L35 5Q40 -3 45 5L46 50L51 10Q57 4 60 12L58 54L65 26Q71 21 74 29L68 78Q66 92 60 100Z"/>':'<circle cx="25" cy="8" r="8"/><path d="M14 19H36Q42 20 42 28V56H36V32H35V100H26V62H24V100H15V32H14V56H8V28Q8 20 14 19Z"/>';
+ const mid=Math.max(y-H/2-w*s*.333,2);
+ return `<svg id="cmp" viewBox="0 0 360 150" role="img" aria-label="Comparação de tamanho com ${hand?'uma mão de 18 cm':'uma pessoa de 1,70 m'}"><g fill="var(--mute)" transform="translate(14 ${y-H}) scale(${H/100})">${who}</g><g class="fx" transform="translate(${95} ${mid}) scale(${w*s/240})">${draw(f).replace(/<\/?svg[^>]*>/g,'')}</g></svg><small>Ao lado de ${hand?'uma mão de 18 cm':'uma pessoa de 1,70 m'}.</small>`;
+}
+function record(f){
+ const c=cap(f);if(!c.got)return'';
+ return `<div class="rec"><h3>Meu registro</h3><div class="two"><label>Data<input class="fld" type="date" id="rec-date" value="${esc(c.date)}"></label><label>Rio<select class="fld" id="rec-rio"><option value="">Não informado</option>${ropts(c.rio)}</select></label><label>Tamanho (cm)<input class="fld" type="number" inputmode="decimal" min="0" step="any" id="rec-cm" value="${esc(c.cm)}"></label><label>Peso (kg)<input class="fld" type="number" inputmode="decimal" min="0" step="any" id="rec-kg" value="${esc(c.kg)}"></label></div>
+ <div class="photos" id="photos"></div><div class="row"><label class="btn"><input type="file" class="vis" id="rec-foto" accept="image/*" multiple>${IC.cam}Adicionar fotos</label><button class="btn g" id="fav" aria-pressed="${!!c.fav}">${IC.star}${c.fav?'Tirar dos principais':'Marcar como principal'}</button></div>
+ <p id="sync" role="status"><small>${cloud?'Salvo na sua conta.':'Salvo só neste navegador.'}</small></p></div>`;
+}
+async function photos(f){
+ const box=$('photos');if(!box)return;const L=cap(f).photos||[],U=await Promise.all(L.map(p=>photo(p).catch(()=>null)));
+ if(box.isConnected)box.innerHTML=L.map((p,i)=>`<figure>${U[i]?`<img src="${esc(U[i])}" alt="Foto ${i+1} de ${esc(f.name)}">`:'<small>Esta foto está em outro aparelho.</small>'}<button data-rm="${esc(p)}">Remover</button></figure>`).join('');
+}
+function detail(){
+ const f=qz?qz.f:cur;
+ $('quiz').hidden=!!qz&&!wide.matches;$('ctl').hidden=!!qz;
+ if($('fish').dataset.f!==f.id+!!qz){$('fish').innerHTML=real(f,true);$('fish').dataset.f=f.id+!!qz}$('fish').className=qz&&!qz.pick?'sil':'';
+ $('num').textContent=qz?`${score[0]} de ${score[1]}`:pad(f.n);
+ $('got').hidden=!!qz||!got.has(f.id);
+ for(const b of['prev','next','cap'])$(b).hidden=!!qz;
+ $('say').hidden=!!qz||!speech;
+ $('quiz').innerHTML=qz?IC.out+'Sair do jogo':IC.quiz+'Quem é esse peixe?';$('ttl').innerHTML=qz?`<h2>${qz.pick?(qz.pick===f.id?'Acertou! É ':'Errou! É ')+f.name:'Quem é esse peixe?'}</h2>`:`<h2 tabindex="-1">${esc(f.name)}</h2><i>${f.sci}</i><p>${credit(f)}</p>`;
+ const c=got.has(f.id);$('cap').innerHTML=c?'Soltar':IC.hook+'Capturar';$('cap').setAttribute('aria-pressed',c);
+ if(qz){
+  $('info').innerHTML=`<div class="opts">${qz.o.map(o=>`<button data-o="${o.id}" ${qz.pick?'disabled':''} class="${qz.pick?(o.id===f.id?'ok':o.id===qz.pick?'no':''):''}">${o.name}</button>`).join('')}</div>${qz.pick?`<p>${f.txt}</p><button class="next" id="again">Próxima rodada</button><p>${credit(f)}</p>`:''}`;
+  return;
+ }
+ $('info').innerHTML=`<div class="tags">${f.tags.map(t=>`<span class="tag" style="background:${TAG[t]}">${t}</span>`).join('')}</div><p class="txt">${f.txt}</p>${bait(f)}${record(f)}
+ ${local(f)?`<h3>Rios da região</h3><div class="chips"><button data-onmap="${f.id}">Ver no mapa</button>${RIOS.filter(r=>(r.size===1||extra(r).includes(f.id))&&lives(r,f)).map(r=>`<button data-r="${r.id}">${esc(r.name)}</button>`).join('')}</div>`:''}
+ ${f.custom?'':`<dl><div><dt>Tamanho</dt><dd>${f.size}</dd></div><div><dt>Peso</dt><dd>${f.kg}</dd></div><div><dt>Onde vive</dt><dd>${f.home}</dd></div><div><dt>O que come</dt><dd>${f.eat}</dd></div></dl>
+ ${compare(f)}<h3>Atributos</h3>${[['Força','#e5484d'],['Velocidade','#1fa7c9'],['Defesa','#3aa76d'],['Raridade','#e0a100']].map(([s,k],i)=>`<div class="stat" style="--c:${k}"><span>${s}</span><div><i style="width:${f.st[i]}%"></i></div><b>${f.st[i]}</b></div>`).join('')}<small>Atributos inventados para o jogo. Tamanhos e pesos são máximos aproximados.</small>`}`;
+ photos(f);
+}
+function list(){
+ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=plain($('q').value.trim());
+ const L=F.filter(f=>(filt==='Todos'||(filt==='Da região'?local(f):filt==='Capturados'?got.has(f.id):filt==='Faltam'?!got.has(f.id):f.tags.includes(filt)))&&(!q||plain(f.name+' '+f.sci+' '+(ISCA[f.id]||[]).slice(0,3).join(' ')).includes(q)||(/^\d+$/.test(q)&&+q===f.n)));
+ $('grid').innerHTML=L.map(f=>`<button data-f="${f.id}" ${tv(f)} aria-current="${f===cur}">${real(f)}<b>${esc(f.name)}</b><small><i></i>${pad(f.n)}, ${kind(f).toLowerCase()}</small>${got.has(f.id)?'<span class="ball" role="img" aria-label="Capturado"></span>':''}</button>`).join('');
+ $('none').hidden=L.length>0;
+ const sx=$('filters').scrollLeft;$('filters').innerHTML=['Todos','Da região','Capturados','Faltam',...Object.keys(TAG)].map(t=>`<button data-t="${t}" aria-pressed="${t===filt}">${TAG[t]?`<i style="--c:${(TINT[t]||['#ff8a3c'])[0]}"></i>`:''}${t}</button>`).join('');
+ $('filters').scrollLeft=sx;$('count').textContent=`${got.size} de ${F.length}`;$('count').setAttribute('aria-label',`${got.size} de ${F.length} peixes capturados`);$('bar').style.width=got.size/F.length*100+'%';
+}
+const link=(h,push)=>{try{history[push?'pushState':'replaceState'](null,'',h)}catch{}};
+function open(){ // no celular a ficha cobre a lista; o botão voltar do aparelho também fecha
+ if(document.body.classList.contains('det'))return;back=scrollY;document.body.classList.add('det');if(!wide.matches)scrollTo(0,0);
+}
+function shut(){hush();const was=document.body.classList.contains('det');document.body.classList.remove('det');if(qz){qz=null;detail()}if(was&&!wide.matches)scrollTo(0,back);const b=document.querySelector(`#grid [data-f="${cur.id}"]`);if(was&&!wide.matches)b?.focus({preventScroll:true})}
+function go(f){
+ hush();const was=document.body.classList.contains('det');cur=f;qz=null;$('dex').scrollTop=0;link('#'+f.id,!was);open();if(!wide.matches)scrollTo(0,0);
+ detail();if(!was&&!wide.matches)$('ttl').querySelector('h2')?.focus({preventScroll:true});document.querySelectorAll('#grid button').forEach(b=>b.setAttribute('aria-current',b.dataset.f===f.id));
+}
+const shape=f=>f.art.k||[f.art.t,f.art.d,(f.art.o||'').includes('M34 84Q10')].join();
+const others=(f,L)=>{const S=[shape(f)],o=[];for(const x of L)if(o.length<3&&!S.includes(shape(x))){S.push(shape(x));o.push(x)}return o};
+function round(){
+ hush();const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const f=mix(F.filter(x=>x!==qz?.f&&!x.custom))[0];qz={f,o:mix([f,...others(f,mix(F.filter(x=>!x.custom)))]),pick:null};detail();
+}
+const step=d=>go(F[(F.indexOf(cur)+d+F.length)%F.length]);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('quiz').onclick=()=>{if(qz)leave();else{score=[0,0];if(!document.body.classList.contains('det'))link('#jogo',true);open();round()}};
+const leave=()=>{shut();link('#peixes')};$('back').onclick=leave;
+{let x0,y0;const s=$('scr');s.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});s.addEventListener('touchend',e=>{if(qz||x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(t.clientY-y0))step(dx<0?1:-1);x0=null})}
+$('cap').onclick=()=>{const c=cap(cur),d=new Date();put('c-'+cur.id,c.got?{got:false}:{got:true,date:c.date||[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')});detail();list()};
+$('say').onclick=()=>{if(speechSynthesis.speaking)return hush();const u=new SpeechSynthesisUtterance(`${cur.name}. ${cur.txt} ${ISCA[cur.id]?`Melhor isca: ${ISCA[cur.id][0]}.`:SEMISCA[cur.id]||''} ${AVISO[cur.id]||''}`);u.lang='pt-BR';speechSynthesis.speak(u)};
+$('info').onclick=e=>{const o=e.target.closest('[data-o]');if(o&&qz&&!qz.pick){qz.pick=o.dataset.o;score[1]++;if(qz.pick===qz.f.id)score[0]++;detail();$('again').focus({preventScroll:true})}else if(e.target.id==='again')round();
+ else if(e.target.closest('#fav')){put('c-'+cur.id,{fav:!cap(cur).fav});detail();$('fav').focus()}
+ else if(e.target.dataset.r){only=null;rio=RIOS.find(r=>r.id===e.target.dataset.r);reveal(rio);show('map',true)}
+ else if(e.target.dataset.onmap){only=cur;rio=RIOS.find(r=>r.size===1&&lives(r,cur))||RIOS.find(r=>lives(r,cur))||rio;reveal(rio);show('map',true)}
+ else if(e.target.dataset.rm){const b=e.target,p=b.dataset.rm;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?';return}
+  const f=cur;put('c-'+f.id,{photos:(cap(f).photos||[]).filter(x=>x!==p)});photos(f);if(p.startsWith('a:'))assets?.delete(p.slice(2)).catch(()=>{});else idb('readwrite',s=>s.delete(p)).catch(()=>{})}};
+$('info').onchange=async e=>{const f=cur,k={'rec-date':'date','rec-rio':'rio','rec-cm':'cm','rec-kg':'kg'}[e.target.id];if(k)return put('c-'+f.id,{[k]:e.target.value});
+ if(e.target.id!=='rec-foto')return;const files=[...e.target.files];e.target.value='';const say=t=>{if($('sync'))$('sync').textContent=t};say('Guardando fotos…');let bad=0;
+ for(const x of files)try{const p=await savePhoto(x);put('c-'+f.id,{photos:[...(cap(f).photos||[]),p]})}catch{bad++}
+ if(cur===f)photos(f);say(bad?`${bad} foto(s) não puderam ser lidas. Tente em JPEG ou PNG.`:cloud?'Fotos salvas na sua conta.':'Fotos salvas neste navegador.')};
+$('grid').onclick=e=>{const b=e.target.closest('[data-f]');if(b)go(F.find(f=>f.id===b.dataset.f))};
+$('filters').onclick=e=>{const b=e.target.closest('[data-t]');if(b){filt=b.dataset.t;list();const n=$('filters'),x=n.scrollLeft;n.querySelector(`[data-t="${filt}"]`).focus({preventScroll:true});n.scrollLeft=x}};
+$('q').oninput=list;
+addEventListener('keydown',e=>{if(view!=='fish'||qz||e.target.closest('input,select')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+addEventListener('hashchange',()=>{const v={'#mapa':'map','#compartilhar':'share'}[location.hash];if(v)return show(v);const f=F.find(f=>f.id===location.hash.slice(1));if(f){if(view!=='fish')show('fish');cur=f;qz=null;open();detail();list()}else{if(view!=='fish')show('fish');shut()}});
+
+/* Seções */
+function show(v,top){
+ hush();view=v;for(const x of['fish','map','share'])$('v'+x).hidden=x!==v;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ if(v!=='fish')document.body.classList.remove('det');link('#'+({map:'mapa',share:'compartilhar'}[v]||(document.body.classList.contains('det')?qz?'jogo':cur.id:'peixes')));
+ if(top)scrollTo(0,0);
+ if(v==='map'){draws();layers();river(true)}if(v==='share')preview();if(v==='fish'){detail();list()}
+}
+document.querySelector('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){only=null;if(v==='fish')document.body.classList.remove('det');panel(false);$('pick').hidden=true;$('rio').hidden=false;show(v,true)}};
+
+/* Mapa */
+const pts=l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push([l[i],l[i+1]]);return o};
+function draws(){
+ if(map)return map.invalidateSize();
+ if(!window.L||!RIOS.length){$('map').textContent='O mapa não carregou. Verifique a internet e recarregue a página. A lista de rios continua funcionando.';return}
+ map=L.map('map',{zoomControl:false,minZoom:8,maxZoom:13,maxBounds:[[-7.45,-49.4],[-4.55,-46.4]],maxBoundsViscosity:.8,attributionControl:false}).fitBounds([[-6.55,-48.35],[-5.35,-47.25]]);
+ L.control.zoom({position:'bottomright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+ L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution('Rios: IBGE. Cidades e divisas: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>').addTo(map);
+ const line=(l,c,on)=>L.polyline(l,{className:c,interactive:!!on,smoothFactor:1.5}).addTo(map);
+ map.fundo=line(MAPA.fundo.map(pts),'bg');line(MAPA.divisas.map(pts),'uf');
+ const tags=[],label=(p,c,t,r)=>{const m=L.marker(p,{icon:L.divIcon({className:'lb '+c,html:`<b>${esc(t)}</b>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map);m.rk=c;m.r=r;tags.push(m)};
+ const back=[...PRIO].reverse();for(const r of back){r.ll=r.lines.map(pts);r.w=r.size===1?8:r.size===2?2.6+Math.min(3,r.km/50):1.4+Math.min(1.2,r.km/60)}
+ for(const c of['cas','riv'])for(const r of back){const p=r[c]=line(r.ll,c+' b'+r.bay);p.getElement()?.style.setProperty('--w',r.w)}
+ for(const r of[...RIOS].reverse()){
+  r.hit=L.polyline(r.ll,{className:'hit',smoothFactor:1.5}).addTo(map).on('click',()=>{rio=r;river()});
+  const big=r.ll.reduce((a,b)=>b.length>a.length?b:a);
+  if(r.size===1)for(const q of r.bay==='t'?[[-6.75,-47.47],[-5.33,-47.75],[-5.3,-48.85]]:[[-5.95,-48.3],[-7,-49.05]]){const n=r.ll.flat().reduce((a,b)=>Math.hypot(b[0]-q[0],b[1]-q[1])<Math.hypot(a[0]-q[0],a[1]-q[1])?b:a);label(n,'l1',r.name,r)}
+  else label(big[big.length>>1],'l'+r.size,r.name,r);
+ }
+ for(const[n,a,b,k]of MAPA.cidades)label([a,b],'c'+k,n);
+ for(const[n,a,b]of[['Maranhão',-6.02,-46.95],['Tocantins',-6.62,-48.02],['Pará',-5.95,-48.72]])label([a,b],'st',n);
+ const z=map.tidy=()=>{const V=vis(),c=$('map').classList;for(let i=8;i<14;i++)c.toggle('z'+i,map.getZoom()===i);
+  const E=tags.map(m=>m.getElement()).filter(Boolean);E.forEach(e=>e.classList.remove('off'));tags.forEach(m=>m.r&&m.getElement()?.classList.toggle('hid',!seen(m.r,V)));
+  const box=[],B=E.map(e=>{const q=e.firstChild.getBoundingClientRect();return q.width?q:null}),hide=[];
+  E.forEach((e,i)=>{const q=B[i];if(!q)return;if(box.some(o=>q.left<o.right+4&&q.right>o.left-12&&q.top<o.bottom&&q.bottom>o.top))hide.push(e);else box.push(q)});hide.forEach(e=>e.classList.add('off'))};
+ const rank=['c1','l1','st','c2','l2','c3','l3'];tags.sort((a,b)=>rank.indexOf(a.rk)-rank.indexOf(b.rk));map.on('zoomend',z);layers();if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize()).observe($('map'));document.fonts?.ready.then(z);
+}
+const card=(i,f=by(i))=>f?`<button data-f="${f.id}" >${real(f)}<span>${esc(f.name)}</span>${got.has(f.id)?'<small>Capturado</small>':''}</button>`:'';
+/* Liga e desliga camadas sem redesenhar o mapa */
+const TICK=ic('M5 12.500l4.500 4.500L19 7');
+const COR={t:'light-dark(#0b7fae,#38bfe6)',a:'light-dark(#0c8a6b,#3fd0a4)',x:'light-dark(#6a7f95,#93a9bf)'};
+function layers(){
+ const v=vis();
+ if(map){for(const r of RIOS){const h=!seen(r,v);for(const p of[r.cas,r.riv,r.hit])p.getElement()?.classList.toggle('hid',h)}map.fundo.getElement()?.classList.toggle('hid',!v.g[0]);map.tidy()}
+ $('lay').innerHTML=`<button id="pickb" aria-label="Escolher rios" aria-expanded="${!$('pick').hidden}" aria-controls="pick">${ic('M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5')}Escolher</button>`+GR.slice(0,3).map(([g,n])=>{const st=gstate(g,v);return`<button data-g="${g}" role="checkbox" aria-checked="${st}"><span class="box">${TICK}</span>${n}</button>`}).join('');
+ if(!$('pick').hidden)plist();chip();
+}
+function plist(){
+ const v=vis(),plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=plain($('pq').value.trim()),top=$('plist').scrollTop;
+ $('plist').innerHTML=GR.map(([g,,t])=>{
+  const all=PRIO.filter(r=>r.size===g),L=all.filter(r=>!q||plain(r.name).includes(q));if(q&&!L.length)return'';
+  return`<button class="grp" data-g="${g}" role="checkbox" aria-checked="${gstate(g,v)}"><span class="box">${TICK}</span>${t}<small>${g?`${all.filter(r=>seen(r,v)).length} de ${all.length}`:''}</small></button>`+L.map(r=>`<div class="riv1"><button role="checkbox" aria-checked="${seen(r,v)}" data-x="${r.id}"><span class="box">${TICK}</span><span class="sw" style="--c:${COR[r.bay]};--h:${g===1?8:g===2?5:3}px"></span>${esc(r.name)}<small>${r.km} km</small></button><button data-see="${r.id}" aria-label="Ver ${esc(rname(r))} no mapa">Ver</button></div>`).join('')}).join('')||'<p>Nenhum rio com esse nome.</p>';
+ $('plist').scrollTop=top;
+}
+function picker(o){$('pick').hidden=!o;$('rio').hidden=o;if(o){$('pq').value='';$('plist').scrollTop=0}layers();map?.invalidateSize();$(o?'pdone':'pickb').focus({preventScroll:true})}
+$('leg').innerHTML=[['t','Bacia do Tocantins'],['a','Bacia do Araguaia'],['x','Outra ou não identificada']].map(([k,n])=>`<span><i class="sw" style="--c:${COR[k]};--h:5px"></i>${n}</span>`).join('');
+const flip=e=>{const b=e.target.closest('button');if(!b)return;const{g,x,see}=b.dataset;
+ if(b.id==='pickb')return picker($('pick').hidden);
+ if(see){rio=RIOS.find(r=>r.id===see);reveal(rio);river(true);if(rio.size===1)map?.fitBounds(L.polyline(rio.ll).getBounds());document.querySelector(`#plist [data-see="${see}"]`)?.focus({preventScroll:true});return}
+ const box=b.parentElement.closest('#lay')?'#lay':'#plist',left=$('lay').scrollLeft;
+ if(g)setGroup(+g,gstate(+g)!==true);else if(x){const r=RIOS.find(r=>r.id===x);setRiver(r,!seen(r))}else return;
+ $('lay').scrollLeft=left;document.querySelector(`${box} [data-${g?'g':'x'}="${g??x}"]`)?.focus({preventScroll:true})};
+$('lay').onclick=$('plist').onclick=flip;$('pdone').onclick=()=>picker(false);$('pq').oninput=()=>{$('plist').scrollTop=0;plist()};
+$('pick').onkeydown=e=>{if(e.key==='Escape')picker(false)};
+document.querySelector('.ptop .row').onclick=e=>{const k=e.target.dataset.set;if(k)setVis({g:k==='std'?{...STD}:{1:true,2:k==='all',3:k==='all',0:k==='all'},x:{}})};
+function chip(){
+ if(!rio)return;const x=fishOf(rio),b={t:'Bacia do Tocantins',a:'Bacia do Araguaia',x:'Bacia não identificada'}[rio.bay],v=vis(),up=$('rio').classList.contains('open'),n=x.sure.length+x.may.length+x.mine.length;
+ const has=only?RIOS.filter(r=>lives(r,only)):[],off=has.filter(r=>!seen(r,v)).length;
+ $('chip').innerHTML=`<div aria-live="polite"><h2>${esc(rio.name)}</h2><p class="sci">${b}, ${rio.km} km neste mapa</p>${only?`<p class="sci">${esc(only.name)}: ${has.length} rios${off?`, ${off} ocultos no mapa`:''}</p>`:''}</div>${only?`<button class="btn g" id="clr">Limpar filtro</button>`:''}${seen(rio,v)?'':'<button class="btn g" id="unhide">Mostrar no mapa</button>'}<button class="btn" id="seef" aria-expanded="${up}" aria-controls="rbody">${up?'Ver mapa':`Ver ${n} peixes`}</button>`;
+}
+function river(fit){
+ if(!rio)return;const x=fishOf(rio),b={t:'Bacia do Tocantins',a:'Bacia do Araguaia',x:'Ligação com o Tocantins ou o Araguaia não identificada'}[rio.bay];
+ $('rsel').innerHTML=ropts(rio.id);
+ const block=(t,l)=>l.length?`<h3>${t}</h3><div class="mini">${l.map(i=>card(i)).join('')}</div>`:'';
+ $('rinfo').innerHTML=`${block('Citados em estudo',x.sure)}${block('Prováveis',x.may)}${block('Adicionados por você',x.mine)}${x.sure.length+x.may.length+x.mine.length?'':'<p>Ainda não há peixes para este rio. Você pode incluir em Avançado.</p>'}`;
+ chip();
+ $('advt').textContent='Peixes do '+rio.name;
+ const v=$('afish').value,have=[...x.sure,...x.may,...x.mine];$('afish').innerHTML=F.filter(f=>!have.includes(f.id)).map(f=>`<option value="${f.id}"${f.id===v?' selected':''}>${esc(f.name)}</option>`).join('');
+ $('alist').innerHTML=extra(rio).map(i=>`<li>${esc(by(i).name)}<button data-del="${i}">Tirar deste rio</button></li>`).join('');
+ if(!map)return;
+ $('map').classList.toggle('flt',!!only);
+ for(const r of RIOS)for(const p of[r.cas,r.riv]){const c=p.getElement()?.classList;c?.toggle('on',r===rio);c?.toggle('has',!!only&&lives(r,only))}
+ for(const r of RIOS)if(r.size===1)r.riv.bringToFront();rio.cas.bringToFront();rio.riv.bringToFront();
+ if(fit&&rio.size>1)map.fitBounds(L.polyline(rio.ll).getBounds().pad(.3),{maxZoom:11});
+}
+$('rsel').onchange=e=>{rio=RIOS.find(r=>r.id===e.target.value);reveal(rio);river(true)};
+$('rinfo').onclick=e=>{const b=e.target.closest('[data-f]');if(b){document.body.classList.remove('det');show('fish');go(by(b.dataset.f))}};
+function panel(o){$('rio').classList.toggle('open',o);$('rbody').scrollTop=0;map?.invalidateSize()}
+$('chip').onclick=e=>{if(e.target.id==='clr'){only=null;river()}if(e.target.id==='unhide'){reveal(rio);river(true)}if(e.target.id==='seef'){panel(!$('rio').classList.contains('open'));river();$('seef').focus({preventScroll:true})}};
+$('advb').onclick=()=>{const o=$('adv').hidden;$('adv').hidden=!o;$('advb').setAttribute('aria-expanded',o)};
+const addTo=i=>{put('r-'+rio.id,{add:[...new Set([...extra(rio),i])]});river();list()};
+$('aadd').onclick=()=>{if($('afish').value)addTo($('afish').value)};
+$('acreate').onclick=()=>{const n=$('anew').value.trim();if(!n)return $('anew').focus();const same=F.find(f=>f.name.toLowerCase()===n.toLowerCase());let i=same?.id;if(!i){i='meu-'+Date.now().toString(36);put('f-'+i,{name:n})}$('anew').value='';addTo(i)};
+$('alist').onclick=e=>{const i=e.target.dataset.del;if(!i)return;put('r-'+rio.id,{add:extra(rio).filter(x=>x!==i)});
+ if(by(i)?.custom&&!cap(by(i)).got&&!RIOS.some(r=>extra(r).includes(i))){if(cur.id===i)cur=by('tucunare');put('f-'+i,{del:true})}river();list()};
+
+/* Registro para compartilhar */
+let sset=null,job=0,dl;
+const chosen=()=>F.filter(f=>got.has(f.id)&&(sset==='all'||cap(f).fav));
+/* Cópia embutida das fotos, só se o navegador não deixar usar os arquivos na folha */
+let emb;const inline=()=>emb??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='fotos.js';s.onload=()=>ok(FOTOS);s.onerror=no;document.head.append(s)});
+async function pic(f){
+ for(const p of cap(f).photos||[])try{let u=await photo(p);if(!u)continue;let tmp;if(p.startsWith('a:'))try{const q=await fetch(u);if(q.ok)u=tmp=URL.createObjectURL(await q.blob())}catch{}
+  const i=await image(u),t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d');x.drawImage(i,0,0,1,1);x.getImageData(0,0,1,1);if(tmp)setTimeout(()=>URL.revokeObjectURL(tmp),60000);return{i,photo:true}}catch{}
+ const c=FOTO[f.id];if(c)for(const u of[async()=>`img/g-${f.id}.jpg`,async()=>(await inline())[f.id]])try{const i=await image(await u()),t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d');x.drawImage(i,0,0,1,1);x.getImageData(0,0,1,1);return{i,photo:true,by:by1(c)+(c[3]?' (espécie parecida)':'')}}catch{}
+ return{i:await image('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(f).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" ')))};
+}
+function sheet(L,P,o){ // folha com cabeçalho e cartões; o.H fixa a altura (A4)
+ const W=1240,M=50,G=28,top=230,cols=o.cols,cw=(W-2*M-G*(cols-1))/cols,rows=Math.ceil(L.length/cols),ch=o.H?(o.H-top-M-70-G*2)/3:cw*.98,H=o.H||top+M+rows*(ch+G)+50;
+ const k=Math.min(1,Math.sqrt(15e6/(W*H))),c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
+ const T=(s,px,py,z,w,col,max)=>{x.font=`${w} ${z}px Fredoka, system-ui, sans-serif`;x.fillStyle=col;s=String(s);if(max&&x.measureText(s).width>max){while(s&&x.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}x.fillText(s,px,py)};
+ const wg=x.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#3fc0b4');wg.addColorStop(Math.min(.5,900/H),'#0e8391');wg.addColorStop(1,'#07485c');x.fillStyle=wg;x.fillRect(0,0,W,H);
+ x.fillStyle='#9c0f1e';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,172);x.lineTo(760,172);x.lineTo(700,208);x.lineTo(0,208);x.fill();const rg=x.createLinearGradient(0,0,0,200);rg.addColorStop(0,'#f0414b');rg.addColorStop(1,'#cf1c2b');x.fillStyle=rg;x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,162);x.lineTo(756,162);x.lineTo(696,198);x.lineTo(0,198);x.fill();
+ x.beginPath();x.arc(M+58,100,58,0,7);x.fillStyle='#fff';x.fill();const g=x.createRadialGradient(M+42,82,4,M+58,100,50);g.addColorStop(0,'#d9f6ff');g.addColorStop(.35,'#4cc3f5');g.addColorStop(1,'#0b6aa8');x.beginPath();x.arc(M+58,100,48,0,7);x.fillStyle=g;x.fill();
+ const nm=$('snome').value.trim();T(nm?'Peixedex de '+nm:'Minha Peixedex',M+145,98,60,600,'#fff',W-M*2-150);
+ T(`${got.size} de ${F.length} peixes capturados`+(sset==='fav'?', principais em destaque':''),M+145,148,32,500,'#ffe27a',W-M*2-150);
+ L.forEach((f,n)=>{const c=cap(f),px=M+(n%cols)*(cw+G),py=top+Math.floor(n/cols)*(ch+G),z=cw/556,ih=ch-150*z,p=P.get(f);
+  x.save();x.beginPath();x.roundRect(px,py,cw,ch,34*z);x.clip();x.fillStyle='#fff';x.fillRect(px,py,cw,ch);
+  const s=p.photo?Math.max(cw/p.i.naturalWidth,ih/p.i.naturalHeight):Math.min(cw/720,ih/480)*.92,iw=(p.photo?p.i.naturalWidth:720)*s,hh=(p.photo?p.i.naturalHeight:480)*s;
+  x.save();x.beginPath();x.rect(px,py,cw,ih);x.clip();const w=x.createLinearGradient(0,py,0,py+ih);w.addColorStop(0,tint(f)[0]);w.addColorStop(1,tint(f)[1]);x.fillStyle=w;x.fillRect(px,py,cw,ih);x.fillStyle='#ffffff1c';x.beginPath();x.arc(px+cw*.9,py+ih*.12,cw*.5,0,7);x.fill();x.drawImage(p.i,px+(cw-iw)/2,py+(ih-hh)/2,iw,hh);if(p.by){x.shadowColor='#000';x.shadowBlur=8;T('Foto: '+p.by,px+16*z,py+ih-14*z,19*z,500,'#fff',cw-32*z);x.shadowBlur=0}x.restore();
+  const m=22*z,num=v=>String(v).replace('.',',');T(f.name,px+m,py+ih+50*z,42*z,600,'#0a2a33',cw-2*m);
+  T([pad(f.n),c.cm&&num(c.cm)+' cm',c.kg&&num(c.kg)+' kg'].filter(Boolean).join('   '),px+m,py+ih+90*z,27*z,500,'#4a6a70',cw-2*m);
+  if($('slocal').checked)T([RIOS.find(r=>r.id===c.rio)?.name,c.date&&c.date.split('-').reverse().join('/')].filter(Boolean).join(', '),px+m,py+ih+127*z,27*z,500,'#0a6d86',cw-2*m);
+  x.restore()});
+ if(o.foot)T(o.foot,M,H-30,24,500,'#fff');
+ return c;
+}
+const jpg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('jpeg')),'image/jpeg',.9));
+async function pics(L){try{await Promise.all([500,600].map(w=>document.fonts.load(w+' 30px Fredoka')))}catch{}const P=new Map;for(const f of L)P.set(f,await pic(f));return P}
+async function pdf(L,P){
+ const pages=[];for(let i=0;i<L.length;i+=6){const c=sheet(L.slice(i,i+6),P,{cols:2,H:1754,foot:`Página ${i/6+1} de ${Math.ceil(L.length/6)}`});pages.push({d:new Uint8Array(await(await jpg(c)).arrayBuffer()),w:c.width,h:c.height})}
+ const parts=[],off=[];let n=0;const e=new TextEncoder,w=v=>{const b=typeof v==='string'?e.encode(v):v;parts.push(b);n+=b.length},obj=(i,...v)=>{off[i]=n;w(i+' 0 obj\n');v.forEach(w);w('\nendobj\n')};
+ w('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+ pages.forEach((p,i)=>{const a=3+i*3,s='q 595 0 0 842 0 0 cm /I Do Q';obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);obj(a+1,`<</Length ${s.length}>>stream\n${s}\nendstream`);obj(a+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.d.length}>>stream\n`,p.d,'\nendstream')});
+ const x=n;w(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+let ready=null;
+async function preview(){
+ const me=++job;ready=null;sset??=F.some(f=>got.has(f.id)&&cap(f).fav)?'fav':'all';
+ document.querySelectorAll('#sset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sset));
+ if(document.activeElement!==$('snome'))$('snome').value=DB.cfg?.nome||'';
+ const L=chosen();$('sjpg').disabled=$('spdf').disabled=true;$('prev-img').hidden=!L.length;
+ $('sempty').textContent=L.length?'':got.size?'Nenhum peixe marcado como principal. Na ficha de um peixe capturado, toque em Marcar como principal, ou escolha Todos.':'Você ainda não capturou nenhum peixe. Abra Peixes, escolha um e toque em Capturar.';
+ $('ghost').innerHTML=L.length?'':['pirarara','piau','arraia','tucunare'].map(i=>real(by(i))).join('');
+ if(!L.length)return;
+ try{const P=await pics(L),b=await jpg(sheet(L,P,{cols:L.length>12?3:L.length>1?2:1}));if(me!==job)return;
+ URL.revokeObjectURL($('prev-img').src);$('prev-img').src=URL.createObjectURL(b);ready={L,P,b};$('sjpg').disabled=$('spdf').disabled=dl===null}
+ catch{if(me===job)$('smsg').textContent='Não consegui montar a folha. Recarregue a página e tente de novo.'}
+}
+async function save(kind){
+ if(!ready)return;const say=t=>$('smsg').textContent=t,nome=($('snome').value.trim().normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/ +/g,'-')||'registro').toLowerCase(),filename=`peixedex-${nome}.${kind}`;
+ try{say('Preparando o arquivo…');const data=kind==='jpg'?ready.b:await pdf(ready.L,ready.P);
+  if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  say('Arquivo pronto: '+filename)}catch(e){say(e?.code==='declined'?'Download cancelado.':'Não foi possível baixar aqui. Você ainda pode salvar a imagem da prévia segurando o dedo ou clicando com o botão direito nela.')}
+}
+$('sjpg').onclick=()=>save('jpg');$('spdf').onclick=()=>save('pdf');
+$('sset').onclick=e=>{if(e.target.dataset.s){sset=e.target.dataset.s;preview()}};
+$('slocal').onchange=preview;$('snome').onchange=()=>{put('cfg',{nome:$('snome').value.trim()});preview()};
+if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;if(!d){$('smsg').textContent='O download não está disponível nesta visualização. Segure ou clique com o botão direito na prévia para salvar a imagem.';$('sjpg').disabled=$('spdf').disabled=true}});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({view,rio:rio?.id,sset,cur:cur.id,filt,q:$('q').value,score,det:document.body.classList.contains('det'),qz:qz&&{f:qz.f.id,o:qz.o.map(o=>o.id),pick:qz.pick}}));
+const start=d=>{if(d?.cur){cur=by(d.cur)||cur;filt=d.filt;$('q').value=d.q;score=d.score;if(d.qz)qz={f:by(d.qz.f),o:d.qz.o.map(by),pick:d.qz.pick};view=d.view||view;rio=RIOS.find(r=>r.id===d.rio)||rio;sset=d.sset??null;if(d.det&&view==='fish')open()}else if(by(location.hash.slice(1))){open();cur=by(location.hash.slice(1))}
+ const h={'#mapa':'map','#compartilhar':'share'}[location.hash];detail();list();show(h||view);connect().catch(()=>{})};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
